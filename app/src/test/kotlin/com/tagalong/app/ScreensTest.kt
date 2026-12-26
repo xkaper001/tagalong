@@ -56,6 +56,7 @@ object Sample {
     val cards = listOf(ShareCard(1, "Mara Fern", "Fern Studio", RecordType.Contact, records), ShareCard(2, "Portfolio", "fernstudio.example", RecordType.Link, records))
     val dumps = listOf(SavedDump(1, "Studio guest sticker", ChipModel.Ntag215, 540, at(10, 44)))
     val routes = SystemSwitch.entries.associateWith { ProviderKind.Panel } + (SystemSwitch.Wifi to ProviderKind.Shizuku)
+    val history = listOf(HistoryItem(1, at(10, 42), HistoryAction.Read, "04:1", "Studio guest sticker", ChipModel.Ntag215, RecordType.Wifi, "Fern Studio Guest", true), HistoryItem(2, at(9, 5), HistoryAction.Write, "04:2", "Nightstand", ChipModel.Ntag213, RecordType.Task, "Bedtime", true), HistoryItem(3, at(18, 40, -1), HistoryAction.Erase, "04:3", "", ChipModel.Ntag213, null, "", false))
     val batch = Batch("boxes.csv", listOf("page", "label"), (1..24).map { listOf("fernstudio.example/b/$it", "Box $it") }, listOf(ColumnMapping(0, RecordType.Link, FieldId.Url), ColumnMapping(1, RecordType.Text, FieldId.Text)), done = setOf(0, 1))
     val table = JapanTransit.Card(2450, listOf(JapanTransit.Entry(JapanTransit.Kind.Ride, 2026, 3, 9, 2450, -210), JapanTransit.Entry(JapanTransit.Kind.Bus, 2026, 3, 8, 2660, -230), JapanTransit.Entry(JapanTransit.Kind.TopUp, 2026, 3, 7, 2890, 2000), JapanTransit.Entry(JapanTransit.Kind.Purchase, 2026, 3, 6, 890, null)))
     private fun talk(hex: String) = hex.hexToBytesOrNull()!!
@@ -88,6 +89,9 @@ object Sample {
         "RunTask" to Shot(844) { RunTaskScreen(RunUi(bedtime, true, false, routes = routes)) },
         "RunDone" to Shot(844) { RunTaskScreen(RunUi(bedtime, true, true, finished = true, log = listOf(Step.Action("dnd") to StepOutcome.Done, Step.Action("wifi") to StepOutcome.OpenedPage, Step.Action("brightness") to StepOutcome.NeedsPermission(Need.ModifySettings)), routes = routes)) },
         "Tools" to Shot(2320, MainTab.Tools) { ToolsScreen() },
+        "Licenses" to Shot(844) { LicensesScreen() },
+        "History" to Shot(844, MainTab.Library) { LibraryScreen(LibraryUi(tags, history = history), startTab = 2) },
+        "LibraryAdd" to Shot(890, MainTab.Library) { LibraryScreen(LibraryUi(tags), startAdding = true) },
         "Library" to Shot(890, MainTab.Library) { LibraryScreen(LibraryUi(tags, listOf(TagGroup(1, "Moving boxes", 12)), cards)) },
         "LibraryEmpty" to Shot(844, MainTab.Library) { LibraryScreen(LibraryUi()) },
         "LibraryNoHits" to Shot(844, MainTab.Library) { LibraryScreen(LibraryUi(tags, query = "zzz")) },

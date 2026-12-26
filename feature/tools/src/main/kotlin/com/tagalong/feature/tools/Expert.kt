@@ -285,7 +285,7 @@ fun WebhookScreen(ui: WebhookUi, onBack: () -> Unit = {}, onSwitch: (Boolean) ->
         if (ui.items.isEmpty()) Text(stringResource(R.string.queue_empty), style = Type.body)
         Segments(ui.items) { i, shape ->
             val state = when (i.state) { WebhookState.Sent -> stringResource(R.string.code_in, i.code ?: 0, i.millis ?: 0L); WebhookState.Waiting -> pluralStringResource(R.plurals.waiting_tries, i.tries, i.tries); WebhookState.Failed -> i.code?.let { stringResource(R.string.gave_up_code, it) } ?: stringResource(R.string.gave_up) }
-            ItemRow(i.host, shape, subtitle = dayAndTimeText(i.at) + "\n" + state, leading = { RowIcon(when (i.state) { WebhookState.Sent -> D.drawable.ic_check; WebhookState.Waiting -> D.drawable.ic_schedule; WebhookState.Failed -> D.drawable.ic_warning }) },
+            ItemRow(i.host, shape, subtitle = dayAndTimeText(i.at).replaceFirstChar(Char::uppercase) + "\n" + state, leading = { RowIcon(when (i.state) { WebhookState.Sent -> D.drawable.ic_check; WebhookState.Waiting -> D.drawable.ic_schedule; WebhookState.Failed -> D.drawable.ic_warning }) },
                 trailing = { if (i.state != WebhookState.Sent) PlainIconButton(D.drawable.ic_restart_alt, stringResource(R.string.try_now), { onRetry(i.id) }); PlainIconButton(D.drawable.ic_close, stringResource(D.string.delete), { onRemove(i.id) }) })
         }
         if (ui.items.any { it.state != WebhookState.Waiting }) PillButton(stringResource(R.string.clear_finished), onClear, icon = D.drawable.ic_delete)

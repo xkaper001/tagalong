@@ -13,7 +13,7 @@ You asked for the whole app in one go, with your testing at the end. So this pla
 | 5. Everyday and inspecting tools | Yes, tested on fake tags | Real tags; a Japanese transit card if you have one |
 | 6. Protection and expert tools | Yes, tested on fake tags | **Spare** tags only |
 | 7. Tasks and Be a tag | Yes | Wi-Fi, Bluetooth and hotspot, with and without Shizuku; a second phone |
-| 8. Release | Release builds and drafts are ready | Your key, your application ID, review of the drafts |
+| 8. Release | Release builds (not yet started on a phone) and drafts are ready | Your key, your application ID, review of the drafts |
 
 **Nothing has run on a phone or touched a real tag.** Every check so far ran on a computer.
 

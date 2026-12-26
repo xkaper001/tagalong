@@ -74,15 +74,31 @@ fun SettingsScreen(s: AppSettings, onBack: () -> Unit = {}, onChange: ((AppSetti
         }
         SectionTitle(stringResource(R.string.data), Modifier.padding(start = 4.dp, top = 10.dp))
         val rows = listOf(
-            Triple(R.string.backup, D.drawable.ic_save, s.lastBackup?.let { stringResource(R.string.last_backup, dayText(it).replaceFirstChar(Char::lowercase)) } ?: stringResource(R.string.no_backup)) to { onOpen(Route.Backup) },
+            Triple(R.string.backup, D.drawable.ic_save, s.lastBackup?.let { stringResource(R.string.last_backup, dayText(it)) } ?: stringResource(R.string.no_backup)) to { onOpen(Route.Backup) },
             Triple(R.string.webhook, D.drawable.ic_web, stringResource(if (s.webhookOn) R.string.webhook_on else if (s.webhookUrl.isBlank()) R.string.webhook_none else R.string.webhook_off)) to { onOpen(Route.Webhook) },
             Triple(R.string.settings_advanced, D.drawable.ic_admin_panel_settings, stringResource(R.string.advanced_text)) to { onOpen(Route.Advanced) },
             Triple(R.string.language, D.drawable.ic_language, stringResource(R.string.english)) to { language = true },
+            Triple(R.string.open_source, D.drawable.ic_code, stringResource(R.string.open_source_text)) to { onOpen(Route.Licenses) },
         )
         Segments(rows) { (row, go), shape -> ItemRow(stringResource(row.first), shape, subtitle = row.third, onClick = go, leading = { RowIcon(row.second) }, trailing = { Chevron() }) }
         Text(stringResource(R.string.about), Modifier.padding(6.dp), style = Type.small, color = Tagalong.colors.onSurfaceVariant)
     }
     if (language) ConfirmDialog(stringResource(R.string.language), stringResource(R.string.language_text), stringResource(D.string.ok), { language = false }, { language = false }, dismiss = "")
+}
+
+/** What the app is built with. The licences ask to be shown. */
+@Composable
+fun LicensesRoute() { val nav = LocalNavigator.current; LicensesScreen { nav.back() } }
+
+@Composable
+fun LicensesScreen(onBack: () -> Unit = {}) {
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val parts = androidx.compose.runtime.produceState(emptyList<String>()) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { resources.openRawResource(R.raw.licenses).bufferedReader().use { it.readText() } }.split(Regex("\n\\s*\n")).map { it.trimEnd() }
+    }
+    ToolScreen(stringResource(R.string.open_source), onBack, spacing = 10.dp) {
+        parts.value.forEach { Text(it, Modifier.padding(horizontal = 4.dp), style = Type.small) }
+    }
 }
 
 @Composable
@@ -211,7 +227,7 @@ fun BackupScreen(ui: BackupUi, onBack: () -> Unit = {}, onSave: (String?) -> Uni
     var password by remember { mutableStateOf("") }
     val good = !secrets || password.length >= 8
     ToolScreen(
-        stringResource(R.string.backup), onBack, headlineSize = 46.sp, subtitle = ui.lastBackup?.let { stringResource(R.string.last_backup, dayAndTimeText(it).replaceFirstChar(Char::lowercase)) } ?: stringResource(R.string.no_backup),
+        stringResource(R.string.backup), onBack, headlineSize = 46.sp, subtitle = ui.lastBackup?.let { stringResource(R.string.last_backup, dayAndTimeText(it)) } ?: stringResource(R.string.no_backup),
         bottom = { BigButton(stringResource(R.string.save_backup), { onSave(if (secrets) password else null) }, Modifier.fillMaxWidth(), D.drawable.ic_save, enabled = good && !ui.busy); BigButton(stringResource(R.string.restore_backup), onRestore, Modifier.fillMaxWidth(), D.drawable.ic_upload, Tones.mint, enabled = !ui.busy) },
     ) {
         Text(stringResource(R.string.backup_intro), Modifier.padding(horizontal = 4.dp), style = Type.body, color = Tagalong.colors.onSurfaceVariant)

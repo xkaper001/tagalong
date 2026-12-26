@@ -7,7 +7,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -65,7 +65,7 @@ fun ToolsRoute() { val nav = LocalNavigator.current; ToolsScreen(nav::open) }
 fun ToolsScreen(onOpen: (Route) -> Unit = {}) {
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     @Composable fun Rows(tools: List<Tool>) = Segments(tools) { t, shape -> ItemRow(stringResource(t.title), shape, subtitle = stringResource(t.text), onClick = { onOpen(t.route) }, leading = { Badge(t.group.form, t.icon, t.group.tone()) }) }
     Screen(spacing = 8.dp, top = { HomeRow {
         RoundButton(if (searching) D.drawable.ic_close else D.drawable.ic_search, stringResource(if (searching) D.string.close else D.string.search), { searching = !searching; query = "" })
@@ -74,7 +74,7 @@ fun ToolsScreen(onOpen: (Route) -> Unit = {}) {
         Headline(stringResource(R.string.toolbox), Modifier.padding(horizontal = 4.dp).padding(bottom = 6.dp), maxLines = 1)
         if (searching) SearchField(query, { query = it }, stringResource(R.string.search_tools))
         if (query.isNotBlank()) {
-            val found = Tool.entries.filter { t -> listOf(t.title, t.text).any { context.getString(it).contains(query.trim(), true) } }
+            val found = Tool.entries.filter { t -> listOf(t.title, t.text).any { resources.getString(it).contains(query.trim(), true) } }
             if (found.isEmpty()) EmptyState(D.drawable.ic_search, stringResource(R.string.tools_nothing_found), stringResource(R.string.tools_nothing_found_text), form = Form.Inspect) else Rows(found)
             return@Screen
         }

@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -49,7 +50,7 @@ fun TasksRoute(vm: TasksViewModel = hiltViewModel()) {
 
 @Composable
 fun TasksScreen(ui: TasksUi, onOpen: (Route) -> Unit = {}) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<ActionCategory?>(null) }
@@ -65,7 +66,7 @@ fun TasksScreen(ui: TasksUi, onOpen: (Route) -> Unit = {}) {
         if (searching) SearchField(query, { query = it }, stringResource(R.string.search_tasks))
         val tasks = ui.tasks.filter { it.name.contains(query.trim(), true) }
         if (query.isNotBlank()) {
-            val actions = ActionRegistry.all.filter { context.getString(it.look.title).contains(query.trim(), true) }
+            val actions = ActionRegistry.all.filter { resources.getString(it.look.title).contains(query.trim(), true) }
             if (tasks.isNotEmpty()) Segments(tasks) { t, shape -> ItemRow(t.name, shape, onClick = { onOpen(Route.TaskBuilder(t.id)) }, leading = { Badge(t.look.form, t.look.icon, Tones.mint) }, trailing = { Chevron() }) }
             if (actions.isNotEmpty()) { SectionTitle(stringResource(R.string.actions), Modifier.padding(4.dp, 8.dp, 4.dp, 0.dp)); ActionList(actions, ui.routes) { onOpen(Route.TaskBuilder(action = it.id)) } }
             if (tasks.isEmpty() && actions.isEmpty()) EmptyState(D.drawable.ic_search, stringResource(R.string.tasks_nothing_found), stringResource(R.string.tasks_nothing_found_text), form = Form.Inspect)

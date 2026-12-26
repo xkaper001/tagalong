@@ -29,6 +29,7 @@ sealed interface Route : NavKey {
     @Serializable data object Settings : Route
     @Serializable data object Advanced : Route
     @Serializable data object Backup : Route
+    @Serializable data object Licenses : Route
 
     @Serializable data object Copy : Route
     @Serializable data object WriteMany : Route

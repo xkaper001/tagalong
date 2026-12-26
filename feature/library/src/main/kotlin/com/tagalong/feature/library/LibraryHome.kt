@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -172,7 +174,7 @@ private fun History(ui: LibraryUi, onOpen: (Route) -> Unit, onDelete: (Long) -> 
     val list = ui.shownHistory
     if (list.isEmpty()) { if (ui.query.isNotBlank()) NoResults() else EmptyState(D.drawable.ic_history, stringResource(R.string.no_history), stringResource(R.string.no_history_text), form = Form.Inspect); return }
     list.take(300).groupBy { dayText(it.at) }.forEach { (day, items) ->
-        SectionTitle(day, Modifier.padding(start = 4.dp, top = 6.dp))
+        SectionTitle(day.replaceFirstChar(Char::uppercase), Modifier.padding(start = 4.dp, top = 6.dp))
         Segments(items) { h, shape ->
             val name = h.name.ifBlank { h.summary.take(60) }.ifBlank { stringResource(R.string.library_blank_tag) }
             ItemRow(name, shape, subtitle = stringResource(R.string.action_at, stringResource(h.action.title), h.chip.label, Dates.time(androidx.compose.ui.platform.LocalContext.current, h.at)), onClick = if (h.hasContent) ({ onOpen(Route.Tag(historyId = h.id)) }) else null,
@@ -190,9 +192,10 @@ val HistoryAction.title: Int get() = when (this) {
 @Composable private fun NoResults() = EmptyState(D.drawable.ic_search, stringResource(R.string.library_nothing_found), stringResource(R.string.library_nothing_found_text), form = Form.Inspect)
 
 /** The menu that fans out above the add button. The page behind it fades. */
+/** Tapping beside the menu closes it. For screen readers the close button and Back do the same, so the shade has no name of its own. */
 @Composable
 private fun AddMenu(open: Boolean, onOpen: (Boolean) -> Unit, entries: List<Triple<Int, Int, () -> Unit>>) {
-    if (open) Box(Modifier.fillMaxSize().background(Tagalong.colors.surface.copy(alpha = 0.68f)).clickable(remember { MutableInteractionSource() }, null, onClickLabel = stringResource(D.string.close)) { onOpen(false) })
+    if (open) Box(Modifier.fillMaxSize().background(Tagalong.colors.surface.copy(alpha = 0.68f)).pointerInput(Unit) { detectTapGestures { onOpen(false) } })
     Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(end = 16.dp, bottom = 16.dp + LocalBarSpace.current), Alignment.BottomEnd) {
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(5.dp)) {
             if (open) entries.forEach { (text, icon, act) -> BigButton(stringResource(text), { onOpen(false); act() }, icon = icon, tone = Tones.mint, minHeight = 56.dp) }

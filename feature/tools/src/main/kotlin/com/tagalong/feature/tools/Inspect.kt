@@ -293,7 +293,7 @@ fun TransitScreen(ui: TransitUi, onBack: () -> Unit = {}, onRead: () -> Unit = {
                 Segments(if (ui.showAll) c.entries else c.entries.take(3)) { e, shape ->
                     val (title, icon) = when (e.kind) { JapanTransit.Kind.Ride -> R.string.ride to D.drawable.ic_subway; JapanTransit.Kind.Bus -> R.string.bus to D.drawable.ic_directions_bus; JapanTransit.Kind.Purchase -> R.string.purchase to D.drawable.ic_payments; JapanTransit.Kind.TopUp -> R.string.top_up to D.drawable.ic_add }
                     val day = java.util.Calendar.getInstance().apply { clear(); set(e.year, e.month - 1, e.day, 12, 0) }.timeInMillis
-                    ItemRow(stringResource(title), shape, subtitle = dayText(day), leading = { RowIcon(icon) }, trailing = { e.amount?.let { a -> Text((if (a > 0) "+" else if (a < 0) "−" else "") + "¥%,d".format(kotlin.math.abs(a)), style = Type.item) } })
+                    ItemRow(stringResource(title), shape, subtitle = dayText(day).replaceFirstChar(Char::uppercase), leading = { RowIcon(icon) }, trailing = { e.amount?.let { a -> Text((if (a > 0) "+" else if (a < 0) "−" else "") + "¥%,d".format(kotlin.math.abs(a)), style = Type.item) } })
                 }
             }
             Note(stringResource(if (c != null) R.string.transit_note_japan else R.string.transit_note))

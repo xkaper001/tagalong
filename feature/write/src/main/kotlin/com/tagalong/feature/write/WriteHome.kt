@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,7 +51,7 @@ private val groupTitles = mapOf(RecordGroup.Say to R.string.group_say, RecordGro
 
 @Composable
 fun WriteScreen(ui: WriteUi, onSearch: (String) -> Unit = {}, onType: (RecordType) -> Unit = {}, onContinue: () -> Unit = {}, onMany: () -> Unit = {}, onSettings: () -> Unit = {}) {
-    val context = LocalContext.current
+    val resources = LocalResources.current
     Screen(spacing = 12.dp, top = {
         HomeRow {
             RoundButton(D.drawable.ic_history, stringResource(R.string.batches), onMany)
@@ -69,7 +69,7 @@ fun WriteScreen(ui: WriteUi, onSearch: (String) -> Unit = {}, onType: (RecordTyp
                 TypeGrid(RecordType.entries.filter { it.group == group }, onType)
             }
         } else {
-            val found = RecordType.entries.filter { t -> listOf(t.look.label, t.look.hint).any { context.getString(it).contains(ui.query.trim(), ignoreCase = true) } }
+            val found = RecordType.entries.filter { t -> listOf(t.look.label, t.look.hint).any { resources.getString(it).contains(ui.query.trim(), ignoreCase = true) } }
             if (found.isEmpty()) EmptyState(D.drawable.ic_search, stringResource(R.string.no_types), stringResource(R.string.no_types_text), form = Form.Inspect)
             else Segments(found) { t, shape -> ItemRow(stringResource(t.look.label), shape, subtitle = stringResource(t.look.hint), onClick = { onType(t) }, leading = { Badge(t.form, t.icon, t.tone()) }) }
         }

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -208,13 +209,13 @@ private fun StepLine(row: Row.StepRow, step: Step, routes: Map<SystemSwitch, Pro
 @Composable
 private fun StepPicker(routes: Map<SystemSwitch, ProviderKind>, onClose: () -> Unit, onPick: (Step) -> Unit) {
     var query by remember { mutableStateOf("") }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     Sheet(onClose, stringResource(R.string.add_step)) {
         SearchField(query, { query = it }, stringResource(R.string.search_actions))
-        val logic = ActionRegistry.Logic.entries.filter { query.isBlank() || context.getString(it.look.title).contains(query.trim(), true) }
+        val logic = ActionRegistry.Logic.entries.filter { query.isBlank() || resources.getString(it.look.title).contains(query.trim(), true) }
         if (logic.isNotEmpty()) { SectionTitle(stringResource(ActionCategory.Logic.title)); Segments(logic) { l, shape -> ItemRow(stringResource(l.look.title), shape, onClick = { onPick(ActionRegistry.blank(l)) }, leading = { Badge(Form.Protect, l.look.icon, Tones.yellow) }) } }
         ActionCategory.entries.forEach { c ->
-            val found = ActionRegistry.all.filter { it.category == c && (query.isBlank() || context.getString(it.look.title).contains(query.trim(), true)) }
+            val found = ActionRegistry.all.filter { it.category == c && (query.isBlank() || resources.getString(it.look.title).contains(query.trim(), true)) }
             if (found.isNotEmpty()) { SectionTitle(stringResource(c.title)); ActionList(found, routes) { onPick(ActionRegistry.blank(it)) } }
         }
     }

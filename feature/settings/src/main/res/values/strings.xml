@@ -8,7 +8,7 @@
     <string name="open_links">Open links by itself</string><string name="open_links_off">Off: you see the address first</string><string name="open_links_on">On: https links open right away</string>
     <string name="keep">Save every scan</string><string name="settings_keep_text">Kept on this phone only</string>
     <string name="data">Data</string>
-    <string name="backup">Back up library</string><string name="last_backup">Last backup %s</string><string name="no_backup">No backup yet</string>
+    <string name="backup">Back up library</string><string name="open_source">Open source</string><string name="open_source_text">Works this app is built with</string><string name="last_backup">Last backup: %s</string><string name="no_backup">No backup yet</string>
     <string name="webhook">Send scans to a URL</string><string name="webhook_none">Not set up</string><string name="webhook_off">Off</string><string name="webhook_on">On</string>
     <string name="settings_advanced">Advanced control</string><string name="advanced_text">Let tasks flip Wi-Fi, Bluetooth and more</string>
     <string name="language">Language</string><string name="english">English</string><string name="language_text">Tagalong speaks only English for now.</string>

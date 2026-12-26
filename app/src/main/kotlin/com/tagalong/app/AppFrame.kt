@@ -186,7 +186,7 @@ private fun Place(route: Route) = when (route) {
     Route.Memory -> MemoryRoute(); Route.EditBytes -> EditBytesRoute()
     is Route.TaskBuilder -> TaskBuilderRoute(route.id, route.action); is Route.RunTask -> RunTaskRoute(route.source)
     Route.Card -> CardRoute(); is Route.EditCard -> EditCardRoute(route.id)
-    Route.Settings -> SettingsRoute(); Route.Advanced -> AdvancedRoute(); Route.Backup -> BackupRoute()
+    Route.Settings -> SettingsRoute(); Route.Advanced -> AdvancedRoute(); Route.Backup -> BackupRoute(); Route.Licenses -> LicensesRoute()
     Route.Copy -> CopyRoute(); Route.WriteMany -> WriteManyRoute(); is Route.Erase -> EraseRoute(route.mode)
     is Route.Qr -> QrRoute(route.toTag); Route.QrCamera -> QrCameraRoute(); Route.Compare -> CompareRoute()
     Route.ChipCheck -> ChipCheckRoute(); Route.TapCounter -> TapCounterRoute(); Route.SaveDump -> SaveDumpRoute(); Route.Restore -> RestoreRoute()
