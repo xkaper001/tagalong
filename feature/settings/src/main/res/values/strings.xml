@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="make_it_yours">Make it yours</string>
+    <string name="light">Light</string><string name="dark">Dark</string><string name="match_phone">Match phone</string>
+    <string name="when_read">When a tag is read</string>
+    <string name="buzz">Buzz</string><string name="buzz_text">A long pulse means it worked</string>
+    <string name="sound">Play a sound</string><string name="sound_text">Off in silent mode</string>
+    <string name="open_links">Open links by itself</string><string name="open_links_off">Off: you see the address first</string><string name="open_links_on">On: https links open right away</string>
+    <string name="keep">Save every scan</string><string name="settings_keep_text">Kept on this phone only</string>
+    <string name="data">Data</string>
+    <string name="backup">Back up library</string><string name="last_backup">Last backup %s</string><string name="no_backup">No backup yet</string>
+    <string name="webhook">Send scans to a URL</string><string name="webhook_none">Not set up</string><string name="webhook_off">Off</string><string name="webhook_on">On</string>
+    <string name="settings_advanced">Advanced control</string><string name="advanced_text">Let tasks flip Wi-Fi, Bluetooth and more</string>
+    <string name="language">Language</string><string name="english">English</string><string name="language_text">Tagalong speaks only English for now.</string>
+    <string name="about">Tagalong is free, has no ads and no accounts, and collects nothing.</string>
+
+    <string name="check_again">Check again</string>
+    <string name="advanced_intro">Android keeps some switches away from ordinary apps. Without extra help, a task opens the matching page and you flip the switch there. With Shizuku, a free helper app, Tagalong can flip them for you.</string>
+    <string name="play_title">Not part of this version</string><string name="play_text">This version of Tagalong has no Shizuku or root support. Switches that Android protects open their page instead.</string>
+    <string name="sh_title">Shizuku is not ready</string><string name="sh_title_ready">Shizuku is running</string>
+    <string name="sh_missing">It is not installed on this phone.</string><string name="sh_stopped">It is installed but not running. Without root it has to be started again after every restart of the phone.</string><string name="sh_access">It is running. Tagalong still needs your OK to use it.</string><string name="sh_ready">Tagalong can use it. Without root you have to start it again after every restart of the phone.</string>
+    <string name="get_shizuku">Get Shizuku</string><string name="open_shizuku">Open Shizuku</string><string name="settings_allow">Allow</string>
+    <string name="how_to">How to set it up</string>
+    <string name="step1">Install Shizuku from its website or your app store.</string><string name="step2">Open it and choose “Start via Wireless debugging”. Its own guide shows each step.</string><string name="step3">Come back here and allow Tagalong to use it.</string><string name="step4">Test each switch below.</string>
+    <string name="root">Use root</string><string name="root_text">Only for phones that are already rooted. Off unless you turn it on.</string><string name="root_ready">Root works on this phone</string><string name="root_missing">No root access on this phone</string>
+    <string name="on_this_phone">On this phone</string><string name="test_text">A test flips the switch and puts it back. You may lose your connection for a moment.</string>
+    <string name="s_wifi">Wi-Fi</string><string name="s_bluetooth">Bluetooth</string><string name="s_hotspot">Hotspot</string><string name="s_data">Mobile data</string><string name="s_airplane">Airplane mode</string><string name="s_nfc">NFC</string><string name="s_location">Location</string>
+    <string name="route_panel">Opens a panel</string><string name="route_shizuku">Automatic, through Shizuku. Not tested yet.</string><string name="route_root">Automatic, through root. Not tested yet.</string><string name="route_standard">Automatic. Not tested yet.</string>
+    <string name="settings_test">Test</string><string name="testing">Testing</string><string name="test_works">Works on this phone</string><string name="test_panel">Did not work here. Tasks open the panel.</string><string name="test_unknown">This phone does not say if it worked</string>
+    <string name="safety_title">What it can’t do</string><string name="safety">Tagalong only sends fixed commands from its own short list. A tag, a file or anything you type can never add one.</string>
+
+    <string name="save_backup">Save a backup</string><string name="restore_backup">Bring one back</string>
+    <string name="backup_intro">One file with your tags, groups, cards, tasks and dumps. You choose where it goes. History stays on this phone.</string>
+    <string name="with_secrets">Include passwords and keys</string><string name="with_secrets_off">Off: Wi-Fi passwords, tag passwords and sector keys are left out</string><string name="with_secrets_on">On: the whole file is locked with a password you pick</string>
+    <string name="backup_password">Password for the backup</string><string name="eight">Use at least 8 characters</string><string name="no_recovery">Nobody can open this file without the password, and Tagalong can’t recover it.</string>
+    <string name="working">Working on it</string><string name="saved_title">Backup saved</string><string name="saved_text">Keep the file somewhere safe.</string>
+    <plurals name="left_out"><item quantity="one">%d dump was left out because it may hold secrets.</item><item quantity="other">%d dumps were left out because they may hold secrets.</item></plurals>
+    <string name="save_failed">The file could not be written. Try another place.</string>
+    <string name="restored_title">Welcome back</string><string name="restored_text">Tags: %1$d. New cards: %2$d. Tasks: %3$d. New dumps: %4$d. Nothing was deleted.</string>
+    <string name="not_backup">This file is not a Tagalong backup, or it is damaged. Nothing changed.</string>
+    <string name="locked_backup">This backup is locked</string><string name="locked_backup_text">Type the password you picked when you saved it.</string><string name="wrong_password">That is not the right password</string>
+</resources>

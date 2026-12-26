@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="what_goes_on_it">What goes on it?</string>
+    <string name="search_types">Search %d record types</string>
+    <string name="group_say">Say something</string>
+    <string name="group_go">Go somewhere</string>
+    <string name="group_share">Share something</string>
+    <string name="group_connect">Connect and build</string>
+    <string name="no_types">Nothing found</string>
+    <string name="no_types_text">Try another word, such as map or phone.</string>
+    <string name="batches">Batches</string>
+    <plurals name="tag_in_progress"><item quantity="one">A tag with %d record</item><item quantity="other">A tag with %d records</item></plurals>
+    <string name="keep_building">Keep building</string>
+
+    <string name="build_your_tag">Build\nyour tag</string>
+    <string name="preview">Preview</string>
+    <string name="preview_text">This is what ends up on the tag, in this order. Phones act on the first record.</string>
+    <string name="write_not_finished">Not finished yet</string>
+    <string name="write_size_b">%d B</string>
+    <string name="save_as_card">Save as a card</string>
+    <string name="save_as_card_text">Cards are kept in your library. Write them again later or share them from your phone.</string>
+    <string name="saved_card">Saved as a card</string>
+    <string name="card_name">Name</string>
+    <string name="needs_ntag">Needs %s or larger</string>
+    <string name="too_large">Too large for every NTAG</string>
+    <string name="write_write_to_tag">Write to tag</string>
+    <string name="more_ways">More ways to use this</string>
+    <string name="write_write_many">Write many</string>
+    <string name="write_show_qr">Show as QR code</string>
+    <string name="hold_to_write_lock">Hold to write and lock</string>
+    <string name="write_lock_title">Write and lock for good?</string>
+    <string name="write_lock_text">Nobody can edit or erase this tag again, including you. This cannot be undone.</string>
+    <string name="write_lock_confirm">Write and lock</string>
+    <string name="nothing_yet">Nothing on it yet</string>
+    <string name="nothing_yet_text">Add a link, a network, a few words or anything else.</string>
+    <string name="add_record">Add a record</string>
+    <string name="scan_code">Scan a QR code</string>
+    <string name="move_earlier">Earlier</string>
+    <string name="move_later">Later</string>
+    <string name="remove_record">Remove</string>
+    <string name="write_start_over">Start over</string>
+    <string name="after_writing">After writing</string>
+    <string name="check_it">Check it</string>
+    <string name="check_it_text">Read the tag back</string>
+    <string name="write_lock_it">Lock it</string>
+    <string name="lock_it_text">Nobody can change it again</string>
+    <string name="write_no_tasks">You have no tasks yet. Make one first, then put it on a tag.</string>
+    <string name="make_task">Make a task</string>
+    <string name="chosen">Chosen</string>
+</resources>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="one_tap">One tap,\nmany things</string>
+    <string name="new_task">New task</string>
+    <string name="every_action">Every action</string>
+    <string name="actions">Actions</string>
+    <string name="search_tasks">Search tasks and actions</string>
+    <string name="search_actions">Search actions</string>
+    <string name="tasks_nothing_found">Nothing found</string>
+    <string name="tasks_nothing_found_text">Try another word, such as alarm or light.</string>
+    <string name="tasks_no_tasks">No tasks yet</string>
+    <string name="no_tasks_text">Put a few steps together, write them to a tag, and one tap does them all.</string>
+    <string name="run_now">Run now</string>
+    <plurals name="steps"><item quantity="one">%d step</item><item quantity="other">%d steps</item></plurals>
+    <string name="cat_sound">Sound and focus</string><string name="cat_screen">Screen and light</string><string name="cat_connections">Wi-Fi, Bluetooth, hotspot</string>
+    <string name="cat_apps">Apps and shortcuts</string><string name="cat_messages">Calls and messages</string><string name="cat_alarms">Alarms and timers</string>
+    <string name="cat_media">Camera and media</string><string name="cat_web">Web requests</string><string name="cat_logic">If, else, wait, repeat</string>
+    <string name="a_dnd">Do not disturb</string><string name="a_ringer">Ring, vibrate or silent</string><string name="a_volume_media">Media volume</string><string name="a_volume_ring">Ring volume</string><string name="a_volume_alarm">Alarm volume</string>
+    <string name="a_brightness">Screen brightness</string><string name="a_auto_brightness">Adjust brightness by itself</string><string name="a_auto_rotate">Rotate by itself</string><string name="a_screen_timeout">Screen turns off after</string><string name="a_flashlight">Flashlight</string>
+    <string name="a_wifi">Wi-Fi</string><string name="a_bluetooth">Bluetooth</string><string name="a_hotspot">Hotspot</string><string name="a_mobile_data">Mobile data</string><string name="a_airplane">Airplane mode</string><string name="a_nfc">NFC</string><string name="a_location">Location</string><string name="a_join_wifi">Join a Wi-Fi network</string>
+    <string name="a_open_app">Open an app</string><string name="a_open_link">Open a link</string><string name="a_app_info">App settings page</string><string name="a_share_text">Share a text</string><string name="a_navigate">Show on a map</string>
+    <string name="a_dial">Dial a number</string><string name="a_message">Start a message</string><string name="a_email">Start an email</string>
+    <string name="a_alarm">Set alarm</string><string name="a_timer">Start a timer</string><string name="a_show_alarms">Show alarms</string>
+    <string name="a_media_play">Play</string><string name="a_media_pause">Pause</string><string name="a_media_next">Next track</string><string name="a_media_previous">Previous track</string><string name="a_camera">Open the camera</string><string name="a_video">Record a video</string>
+    <string name="a_webhook">Send a web request</string><string name="a_web_search">Search the web</string>
+    <string name="l_time">If it is a certain time</string><string name="l_day">If it is a certain day</string><string name="l_wait">Wait</string><string name="l_repeat">Repeat</string>
+    <string name="look_bolt">Bolt</string><string name="look_moon">Moon</string><string name="look_car">Car</string><string name="look_work">Work</string><string name="look_home">Home</string><string name="look_star">Star</string>
+    <string name="p_state">State</string><string name="p_level">Level</string><string name="p_mode">Mode</string><string name="p_seconds">Seconds</string><string name="p_ssid">Network name</string><string name="tasks_p_password">Password</string><string name="p_app">App</string><string name="p_url">Address</string><string name="p_text">Text</string><string name="p_place">Place or address</string><string name="p_phone">Phone number</string><string name="p_to">Send to</string><string name="p_subject">Subject</string><string name="p_time">Time</string><string name="p_days">Days</string><string name="p_label">Label</string><string name="p_minutes">Minutes</string><string name="p_method">How it is sent</string><string name="p_body">What is sent</string><string name="p_query">Search for</string>
+    <string name="c_sound">Ring</string><string name="c_vibrate">Vibrate</string><string name="c_silent">Silent</string>
+    <string name="on">On</string><string name="off">Off</string><string name="once">once</string><string name="not_set">not set</string>
+    <string name="weekdays">weekdays</string><string name="weekends">weekends</string><string name="every_day">every day</string><string name="no_day">no day</string>
+    <string-array name="days_short"><item>Mon</item><item>Tue</item><item>Wed</item><item>Thu</item><item>Fri</item><item>Sat</item><item>Sun</item></string-array>
+    <plurals name="minutes"><item quantity="one">%d minute</item><item quantity="other">%d minutes</item></plurals>
+    <plurals name="seconds"><item quantity="one">%d second</item><item quantity="other">%d seconds</item></plurals>
+    <plurals name="repeat_times"><item quantity="one">Do this once</item><item quantity="other">Repeat %d times</item></plurals>
+    <string name="if_after">If it is after %s</string><string name="if_before">If it is before %s</string><string name="if_between">If it is between %1$s and %2$s</string><string name="if_days">If it is: %s</string>
+    <string name="otherwise">Otherwise</string>
+    <string name="automatic">Automatic</string><string name="opens_panel">Opens a panel</string><string name="opens_app">Opens an app</string>
+    <string name="automatic_text">Works by itself on this phone.</string>
+    <string name="panel_text">Android keeps this switch away from apps. The matching page opens and you flip it there.</string>
+    <string name="app_text">Another app opens with everything filled in. You finish there.</string>
+
+    <string name="lives_on">Lives on %s</string>
+    <string name="size_on_tag">%1$d bytes, needs %2$s or larger</string>
+    <string name="size_too_large">%d bytes, too large for every NTAG</string>
+    <string name="tasks_test">Test it now</string>
+    <string name="name_and_icon">Name and icon</string>
+    <string name="tasks_write_to_tag">Write to tag</string>
+    <string name="add_step">Add a step</string>
+    <string name="add_step_here">Add a step under %s</string>
+    <string name="first_step">What happens first?</string>
+    <string name="first_step_text">Add a step, such as an alarm, or start with a time or a day.</string>
+    <string name="tasks_move_up">Move up</string><string name="tasks_move_down">Move down</string>
+    <string name="drag">Drag to move %s</string>
+    <string name="tasks_not_finished">Not finished yet</string>
+    <string name="need_title">One thing to allow</string>
+    <string name="need_settings">Brightness, rotation and the screen timeout are system settings. Android asks you to let Tagalong change them. It touches only the ones in your tasks.</string>
+    <string name="need_dnd">Do not disturb and the ringer belong to the system. Android asks you to let Tagalong change them. It never reads your notifications.</string>
+    <string name="tasks_allow">Allow</string>
+    <string name="warn_title">The web request may not get out</string>
+    <string name="warn_connection">An earlier step switches off the connection. Move the web request up, before that step.</string>
+    <string name="panel_note_title">Some steps open a panel</string>
+    <string name="panel_note">Android does not let ordinary apps flip these switches. Advanced control can, if you set it up.</string>
+    <string name="tasks_advanced">Advanced control</string>
+    <string name="password_on_tag">The Wi-Fi password is written to the tag as plain text. Anyone who scans the tag can read it.</string>
+    <string name="ask_first">Ask before running</string>
+    <string name="ask_first_text">Good for tags in shared rooms</string>
+    <string name="from">From</string><string name="until">Until</string><string name="midnight">Midnight</string>
+    <string name="repeat_on">Repeat on. Pick none for a single alarm.</string>
+    <string name="bad_url">Use a full https address</string><string name="bad_value">Something is not right here</string>
+    <string name="remove">Remove</string>
+    <string name="tasks_delete_title">Delete this task?</string><string name="tasks_delete_text">Tags that already hold it keep their copy. They will ask before they run.</string>
+    <string name="keep_title">Save your changes?</string><string name="tasks_keep_text">You changed this task and have not saved it yet.</string><string name="discard">Discard</string>
+
+    <string name="a_task">A task</string>
+    <string name="cannot_run">Can’t run this</string>
+    <string name="unknown_task">This task does not fit</string>
+    <string name="unknown_task_text">It is gone, damaged, or uses steps this version does not know. Nothing was run.</string>
+    <string name="running">Running</string><string name="finished">Finished</string><string name="from_tag">Read from a tag</string><string name="ready_to_run">Ready to run</string>
+    <string name="stranger">You did not make this one</string>
+    <string name="stranger_text">It is not the same as any task on this phone. Look at every step before you run it.</string>
+    <string name="tasks_stop">Stop</string><string name="run_again">Run again</string>
+    <string name="o_working">Working on it</string><string name="o_done">Done</string><string name="o_opened">Opened. Finish it there.</string><string name="o_unconfirmed">Sent. This phone does not say if it worked.</string><string name="o_permission">Needs your OK. Tap to allow it.</string><string name="o_failed">That did not work</string>
+    <plurals name="waiting"><item quantity="one">Waiting %d second</item><item quantity="other">Waiting %d seconds</item></plurals>
+    <string name="nothing_matched">No step matched right now, so nothing changed.</string>
+    <string name="keep_task">Save to my tasks</string><string name="kept">Saved to your tasks</string>
+</resources>

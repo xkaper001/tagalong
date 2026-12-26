@@ -1,0 +1,13 @@
+# Compiled ahead of time on install, so the first start and the first tap are smooth.
+# Written by hand: rules measured on a phone need a phone. Compose brings its own rules.
+HSPLcom/tagalong/app/**->**(**)**
+HSPLcom/tagalong/core/designsystem/**->**(**)**
+HSPLcom/tagalong/core/nfc/**->**(**)**
+HSPLcom/tagalong/core/ndef/**->**(**)**
+HSPLcom/tagalong/core/chips/**->**(**)**
+HSPLcom/tagalong/core/data/**->**(**)**
+HSPLcom/tagalong/feature/scan/**->**(**)**
+HSPLcom/tagalong/feature/tag/**->**(**)**
+HSPLcom/tagalong/feature/write/**->**(**)**
+Lcom/tagalong/app/MainActivity;
+Lcom/tagalong/app/TagalongApp;

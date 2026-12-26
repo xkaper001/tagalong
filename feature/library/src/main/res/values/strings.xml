@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kept_tags">Kept tags</string>
+    <string name="tags">Tags</string><string name="cards">Cards</string><string name="history">History</string>
+    <string name="search_library">Search names, content or serial</string>
+    <string name="scan_and_save">Scan and save</string><string name="build_a_tag">Build a tag</string><string name="library_new_card">New card</string><string name="import_dump">Import a dump</string><string name="new_group">New group</string>
+    <string name="unnamed">Unnamed tag</string><string name="library_blank">blank</string><string name="library_blank_tag">Blank tag</string><string name="runs">runs %s</string>
+    <plurals name="tags_in_group"><item quantity="one">%d tag in this group</item><item quantity="other">%d tags in this group</item></plurals>
+    <string name="dumps">Dumps</string><string name="library_restore">Restore</string><string name="delete_named">Delete %s</string>
+    <string name="empty_library">Nothing kept yet</string><string name="empty_library_text">Scan a tag and save it, or build one here first.</string>
+    <string name="empty_group">Empty group</string><string name="empty_group_text">Open a saved tag and move it here from its menu.</string>
+    <string name="no_cards">No cards yet</string><string name="no_cards_text">A card is something to share: a contact, a link or a network. Your phone can act as the tag that holds it.</string><string name="library_be_the_tag">Be the tag</string>
+    <string name="no_history">No history yet</string><string name="no_history_text">Every scan and change shows up here. It never leaves this phone.</string>
+    <string name="clear_history">Clear history</string><string name="clear_history_text">All past scans and changes go away. Saved tags stay.</string>
+    <string name="library_nothing_found">Nothing found</string><string name="library_nothing_found_text">Try a name, a word on the tag or part of its serial number.</string>
+    <string name="library_rename">Rename</string><string name="delete_group">Delete this group?</string><string name="delete_group_text">The tags in it stay in your library.</string>
+    <string name="action_at">%1$s, %2$s, %3$s</string>
+    <string name="h_read">Read</string><string name="h_write">Written</string><string name="h_copy">Copied</string><string name="h_erase">Erased</string><string name="h_format">Formatted</string><string name="h_wipe">Wiped</string><string name="h_restore">Restored</string><string name="h_edit">Bytes edited</string><string name="h_password">Password set</string><string name="h_unlock">Password removed</string><string name="h_lock">Locked</string><string name="h_shared">Shared</string>
+    <string name="import_done">Dump imported</string><string name="dump_imported">You find it under Tags, below your saved tags.</string>
+    <string name="import_failed">Could not import this</string><string name="dump_bad">This file is not a tag dump. Tagalong reads BIN, HEX, JSON and MCT.</string>
+</resources>

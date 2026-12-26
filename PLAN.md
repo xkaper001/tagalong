@@ -1,0 +1,101 @@
+# Tagalong: plan and decisions
+
+You asked for the whole app in one go, with your testing at the end. So this plan was not held for approval; it records what was built, what was decided for you and what is still open. Your test list is in [docs/TESTING.md](docs/TESTING.md).
+
+## Status
+
+| Milestone | Built | Still needs you |
+|---|---|---|
+| 1. Foundation | Yes | Look at the bar's motion on a phone |
+| 2. Read | Yes, tested on fake tags | Read a real NTAG |
+| 3. Write | Yes, all 29 types tested on fake tags | Write several to real tags |
+| 4. Library | Yes | Restart the phone, restore a backup |
+| 5. Everyday and inspecting tools | Yes, tested on fake tags | Real tags; a Japanese transit card if you have one |
+| 6. Protection and expert tools | Yes, tested on fake tags | **Spare** tags only |
+| 7. Tasks and Be a tag | Yes | Wi-Fi, Bluetooth and hotspot, with and without Shizuku; a second phone |
+| 8. Release | Release builds and drafts are ready | Your key, your application ID, review of the drafts |
+
+**Nothing has run on a phone or touched a real tag.** Every check so far ran on a computer.
+
+## Modules
+
+| Module | Holds |
+|---|---|
+| `:app` | Activity, navigation, side-by-side layout, tags opened from outside |
+| `:core:ndef` | Records, the 29 types, sizes, CSV, QR text |
+| `:core:chips` | Chip facts, memory maps, command bytes, signature check, dumps, comparison |
+| `:core:tasks` | Task model, action registry, conditions, runner |
+| `:core:nfc` | `TagSession`, the Android and fake versions, all tag work, phone as a tag |
+| `:core:data` | Library, settings, encryption, backup, webhooks |
+| `:core:designsystem` | Theme, shapes, type, motion, shared parts |
+| `:core:system` | `SystemControl`, standard actions, panels |
+| `:core:privileged` | Shizuku and root. **Extra module**, so the `play` flavor cannot contain that code |
+| `:feature:*` | scan, tag, write, tasks, library, tools, card, settings |
+
+## Decisions you can change
+
+| Decision | Now | Where |
+|---|---|---|
+| Name | Tagalong | `brand` in `core/designsystem`, `app_name` in `app` |
+| Application ID | `com.example.tagalong`. **Must change before release** | `app/build.gradle.kts`, together with `RecordCodec.EXTERNAL_DOMAIN` and the `nfc` path in the manifest |
+| Language, price | English only, free | |
+| Flavors | `full` with Shizuku and root, `play` without | `app/build.gradle.kts` |
+| Wi-Fi and tag passwords in exports | Left out unless switched on | |
+
+## Permissions
+
+You asked to be asked first. Since you wanted no stops, here is every one, so you can object.
+
+| Permission | Why | When the user is asked |
+|---|---|---|
+| NFC | Reading and writing | Never, granted on install |
+| Internet, network state | Webhooks and web request steps only | Never, granted on install |
+| Wi-Fi state, change Wi-Fi state | Suggest a network from a tag, check Wi-Fi switches | Never, granted on install |
+| Bluetooth, Bluetooth admin | Android 11 and older only: the Bluetooth switch | Never, granted on install |
+| Set alarm | Alarm and timer steps | Never, granted on install |
+| Do Not Disturb access | Do Not Disturb steps | When such a step is added |
+| Change system settings | Brightness and screen steps | When such a step is added |
+| Camera | Scanning QR codes | When the QR camera opens |
+
+No location, contacts, calls, SMS or storage permission. The `full` flavor also carries Shizuku's own permission.
+
+## Where the app differs from the pictures or the prompt
+
+- **QR scanning uses ZXing, not a separate barcode kit.** Google's ML Kit reports usage data, which clashes with "no analytics". ZXing was already on your list for drawing codes.
+- **Action counts** come from the real registry, so they are lower than in the picture.
+- **Antenna** shows three states the phone can measure (nothing, found, steady) instead of eight bars.
+- **Transit** shows Suica, PASMO, ICOCA and other Japanese cards of that format. Every other card shows its type and "Private". The pictured dollar card has no documented open format. Station names and "about 5 more rides" are left out, since the card holds no such facts.
+- **WPA3**: the Wi-Fi tag standard has no value for it. It is written as WPA2 and the app says so.
+- **Small extras** where the pictures had no control for a needed function: Earlier, Later and Remove in the builder, a backup switch on Erase, an explanation while sharing.
+- **Bar labels** grow by a third at most when text is set very large, so five of them still fit. All other text follows the phone's setting in full.
+- **MCT dumps** are for MIFARE Classic only, since that format describes nothing else.
+
+## Risks and things to know
+
+1. **NXP's public key** for the chip check is published in a note that needs an NXP login. The value here comes from the open source Proxmark3 project, and genuine chip signatures verify against it. Please compare it with AN11350. The check itself is a small piece of our own code on public data (`Signature.kt`), so no extra crypto library was added.
+2. **Hotspot and airplane mode** use hidden Android commands that differ by maker. Each switch is checked afterwards and falls back to the panel, but none has been tried on a phone.
+3. **The transit reader** follows public documentation and passes a test, but has not seen a real card.
+4. **While sharing a card the phone cannot read tags.** Android switches card mode off during reading, so the app pauses reading.
+5. **The baseline profile is written by hand.** Measuring one needs a phone.
+6. **Release builds use the debug key** until `keystore.properties` exists. Those are for testing, never for a store.
+7. **Google Play** may ask about the "change system settings" and Do Not Disturb permissions. Check its policy before uploading.
+
+## Libraries beyond your list
+
+For the app: AndroidX profile installer (needed for a baseline profile) and graphics-shapes (the morphing shapes). For tests only: JUnit, Robolectric, Compose UI test, Ktor's fake server.
+
+## Building
+
+Android Studio opens the folder directly. On the command line:
+
+```bash
+./gradlew :app:assembleFullDebug
+```
+
+```bash
+./gradlew testDebugUnitTest :app:testFullDebugUnitTest
+```
+
+The second one also redraws every screen into `screenshots/`. For your own release key, copy `keystore.properties.example` to `keystore.properties` and fill it in.
+
+Debug builds show a **Test tag** button on devices without working NFC, such as an emulator. Release builds do not contain it.
