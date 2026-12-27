@@ -153,6 +153,24 @@ class AppFlowTest {
         assertEquals("https://example.com/hello", UriRecord.decode(content(target).single()))
     }
 
+    @Test fun `touching the same tag again runs its toggle again`() {
+        val n = rule.activity.application.getSystemService(android.app.NotificationManager::class.java)
+        org.robolectric.Shadows.shadowOf(n).setNotificationPolicyAccessGranted(true); n.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
+        val task = TaskDef("mine", "Quiet", listOf(Step.Action("dnd", mapOf("on" to ActionRegistry.TOGGLE))))
+        val library = rule.activity.desk.let { d -> ScanDesk::class.java.getDeclaredField("library").apply { isAccessible = true }.get(d) as Library }
+        kotlinx.coroutines.runBlocking { library.saveTask(task) }
+        val t = tag(Draft.of(RecordType.Task, FieldId.TaskJson to TaskJson.encode(task)))
+        see("Scan")
+        for (filter in listOf(android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY, android.app.NotificationManager.INTERRUPTION_FILTER_ALL, android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY)) {
+            // As if the tag had been away for a while. Otherwise it counts as the same touch.
+            TagWorkbench::class.java.getDeclaredField("rested").apply { isAccessible = true }.set(rule.activity.bench, null)
+            touch(t); rule.waitUntil(10_000) { rule.waitForIdle(); n.currentInterruptionFilter == filter }; see("Run again")
+        }
+        // However often it ran, one step back is the tag and the next is Scan.
+        repeat(2) { rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }; rule.waitForIdle() }
+        see("My card")
+    }
+
     @Test fun `a task from a stranger's tag shows its steps and does not run`() {
         val json = TaskJson.encode(TaskDef("someone-else", "Surprise", listOf(Step.Action("volume_media", mapOf("level" to "100")))))
         see("Scan"); touch(tag(Draft.of(RecordType.Task, FieldId.TaskJson to json)))

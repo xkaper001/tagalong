@@ -24,7 +24,12 @@ data class ActionSpec(
 
 /** The only list of actions. Counts and menus in the interface come from here. */
 object ActionRegistry {
-    private val onOff = ParamSpec("on", ParamKind.OnOff, "1")
+    /** The values of [ParamKind.OnOff]. Toggle switches to the opposite of what the phone has at that moment. */
+    const val OFF = "0"
+    const val ON = "1"
+    const val TOGGLE = "2"
+
+    private val onOff = ParamSpec("on", ParamKind.OnOff, ON)
     private fun percent(default: Int) = ParamSpec("level", ParamKind.Percent, default.toString())
 
     val all: List<ActionSpec> = listOf(
@@ -98,7 +103,7 @@ object ActionRegistry {
             val v = action.params[p.key].orEmpty()
             if (v.isBlank()) return@filter p.required
             when (p.kind) {
-                ParamKind.OnOff -> v != "0" && v != "1"
+                ParamKind.OnOff -> v != OFF && v != ON && v != TOGGLE
                 ParamKind.Percent -> v.toIntOrNull() !in 0..100
                 ParamKind.Time -> v.toIntOrNull() !in 0..1439
                 ParamKind.Days -> v.any { it !in '1'..'7' }

@@ -88,14 +88,14 @@ object TaskEditor {
 enum class TaskWarning { ConnectionLostBeforeWebRequest }
 
 object TaskChecks {
-    /** Steps that need the internet after a step that switches it off. Branches are read as if all of them ran. */
+    /** Steps that need the internet after a step that switches it off, or may do so with a toggle. Branches are read as if all of them ran. */
     fun warnings(steps: List<Step>): Set<TaskWarning> {
         var cut = false
         for (a in steps.allActions()) {
-            val on = a.params["on"] == "1"
+            val on = a.params["on"]
             when (a.action) {
-                "wifi", "mobile_data" -> if (!on) cut = true else cut = false
-                "airplane" -> cut = on
+                "wifi", "mobile_data" -> cut = on != ActionRegistry.ON
+                "airplane" -> cut = on != ActionRegistry.OFF
                 "webhook" -> if (cut) return setOf(TaskWarning.ConnectionLostBeforeWebRequest)
             }
         }

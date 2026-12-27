@@ -37,4 +37,9 @@ class SystemControlTest {
         assertEquals(SystemControl.TestResult.Works, control(Fake(ProviderKind.Shizuku, true)).test(Wifi)); assertEquals(true, state[Wifi])
     }
     @Test fun `nothing to do is done`() = runTest { val f = Fake(ProviderKind.Shizuku, true); assertEquals(StepOutcome.Done, control(f).set(Wifi, true)); assertEquals(0, f.calls) }
+    @Test fun `toggle goes back and forth, and never guesses`() = runTest {
+        val c = control(Fake(ProviderKind.Shizuku, true))
+        for (now in listOf(false, true, false)) { assertEquals(StepOutcome.Done, c.toggle(Wifi)); assertEquals(now, state[Wifi]) }
+        assertEquals(StepOutcome.OpenedPage, c.toggle(Hotspot)); assertEquals(null, state[Hotspot]); assertEquals(1, panels)
+    }
 }

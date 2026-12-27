@@ -68,9 +68,10 @@ class AppNavigator(val stack: NavBackStack<Route>) : Navigator {
         stack.clear(); stack.addAll(wanted)
     }
 
-    /** The tag that was just read replaces the waiting screen, and an older tag below it. */
-    fun showTag() {
+    /** The tag that was just read replaces the waiting screen, and an older tag below it. So does its [task], when the last touch ran the same one. */
+    fun showTag(task: String? = null) {
         if (top == Route.Touch) back()
+        if (task != null && (top as? Route.RunTask)?.source == task) back()
         if (top is Route.Tag) back()
         stack.add(Route.Tag())
     }
@@ -103,11 +104,12 @@ private fun TagEvents(nav: AppNavigator, bench: TagWorkbench, settings: Settings
                     if (state.job.kind != JobKind.Read) return@collect
                     val s = settings.now()
                     if (s.scanMode == ScanMode.Many && nav.tab == MainTab.Scan) { if (nav.top == Route.Touch) nav.back(); return@collect }
-                    nav.showTag()
-                    val records = (state.result as? TagSnapshot)?.records.orEmpty()
+                    val snapshot = state.result as? TagSnapshot
+                    val records = snapshot?.records.orEmpty()
                     val drafts = records.mapNotNull { r -> RecordCodec.decode(r)?.let { it to r } }
-                    val task = drafts.firstOrNull { it.first.type == RecordType.Task }?.first?.get(FieldId.TaskJson)
-                    if (task != null) nav.open(Route.RunTask("tap:$task"))
+                    val task = drafts.firstOrNull { it.first.type == RecordType.Task }?.first?.get(FieldId.TaskJson)?.let { "tap:$it" }
+                    nav.showTag(task)
+                    if (task != null) nav.open(Route.RunTask(task, snapshot?.readAt ?: 0))
                     // Only plain web links, only the first record, and only when the user switched it on.
                     else if (s.openLinks) drafts.firstOrNull()?.takeIf { (_, r) -> records.first() === r && UriRecord.decode(r)?.startsWith("https://", true) == true }?.let { (d, r) -> opener.open(d, r) }
                 }

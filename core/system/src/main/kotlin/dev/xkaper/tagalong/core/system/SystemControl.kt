@@ -66,6 +66,12 @@ class SystemControl(providers: Collection<SwitchProvider>, private val reader: S
         return if (panels.open(switch)) StepOutcome.OpenedPage else StepOutcome.Failed()
     }
 
+    /** Switches to the opposite. A phone that hides the state gets the system page, because a guess could be the wrong way round. */
+    suspend fun toggle(switch: SystemSwitch): StepOutcome {
+        val now = reader.isOn(switch) ?: return if (panels.open(switch)) StepOutcome.OpenedPage else StepOutcome.Failed()
+        return set(switch, !now)
+    }
+
     /** True: changed and checked. Null: sent, but this phone does not show the state. False: nothing worked. */
     private suspend fun trySet(switch: SystemSwitch, on: Boolean): Boolean? {
         for (p in ready(switch)) {

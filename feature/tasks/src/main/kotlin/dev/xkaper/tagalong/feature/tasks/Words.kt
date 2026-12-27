@@ -71,6 +71,8 @@ fun daysText(c: Context, days: Collection<Int>): String {
 
 fun choiceName(c: Context, value: String): String = when (value) { "sound" -> c.getString(R.string.c_sound); "vibrate" -> c.getString(R.string.c_vibrate); "silent" -> c.getString(R.string.c_silent); else -> value }
 
+fun onOffName(c: Context, value: String): String = c.getString(when (value) { ActionRegistry.ON -> R.string.on; ActionRegistry.TOGGLE -> R.string.toggle; else -> R.string.off })
+
 /** The settings of an action in one line. Passwords are only named, never shown. */
 fun describe(c: Context, a: Step.Action): String {
     val spec = ActionRegistry[a.action] ?: return ""
@@ -78,7 +80,7 @@ fun describe(c: Context, a: Step.Action): String {
     return spec.params.mapNotNull { s ->
         val v = p[s.key].orEmpty()
         when (s.kind) {
-            ParamKind.OnOff -> c.getString(if (v == "1") R.string.on else R.string.off)
+            ParamKind.OnOff -> onOffName(c, v)
             ParamKind.Percent -> "$v%"
             ParamKind.Time -> v.toIntOrNull()?.let { clock(c, it) }
             ParamKind.Days -> if (v.isEmpty()) c.getString(R.string.once) else daysText(c, v.map { it.digitToInt() })

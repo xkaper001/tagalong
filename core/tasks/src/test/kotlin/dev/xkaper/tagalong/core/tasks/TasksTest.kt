@@ -82,6 +82,7 @@ class TasksTest {
         val hook = act("webhook", "url" to "https://a.example", "method" to "POST")
         assertTrue(TaskChecks.warnings(listOf(act("wifi", "on" to "0"), hook)).isNotEmpty())
         assertTrue(TaskChecks.warnings(listOf(act("airplane", "on" to "1"), hook)).isNotEmpty())
+        for (a in listOf("wifi", "airplane")) assertTrue(a, TaskChecks.warnings(listOf(act(a, "on" to ActionRegistry.TOGGLE), hook)).isNotEmpty())
         assertTrue(TaskChecks.warnings(listOf(hook, act("wifi", "on" to "0"))).isEmpty())
         assertTrue(TaskChecks.warnings(listOf(act("wifi", "on" to "1"), hook)).isEmpty())
     }
@@ -93,6 +94,8 @@ class TasksTest {
             val missing = a.params.filter { it.required && it.default.isEmpty() }.map { it.key }.toSet()
             assertEquals(a.id, missing, ActionRegistry.problems(ActionRegistry.blank(a)))
         }
+        for (v in listOf("0", "1", "2")) assertTrue(v, ActionRegistry.problems(act("flashlight", "on" to v)).isEmpty())
+        assertEquals(setOf("on"), ActionRegistry.problems(act("flashlight", "on" to "3")))
         assertEquals(setOf("url"), ActionRegistry.problems(act("open_link", "url" to "http://a.example")))
     }
 }

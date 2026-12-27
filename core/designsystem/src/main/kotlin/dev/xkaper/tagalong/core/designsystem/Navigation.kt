@@ -22,8 +22,9 @@ sealed interface Route : NavKey {
     @Serializable data class Compose(val add: RecordType? = null) : Route
     @Serializable data object Memory : Route
     @Serializable data class TaskBuilder(val id: String? = null, val action: String? = null) : Route
-    /** [source] is the id of an own task, a task as text (always asks first), or that text after "tap:" when it was just read from a tag. */
-    @Serializable data class RunTask(val source: String) : Route
+    /** [source] is the id of an own task, a task as text (always asks first), or that text after "tap:" when it was just read from a tag.
+     * [tap] tells one touch from the next, so that touching the same tag again runs its task again. */
+    @Serializable data class RunTask(val source: String, val tap: Long = 0) : Route
     @Serializable data object Card : Route
     @Serializable data class EditCard(val id: Long? = null) : Route
     @Serializable data object Settings : Route

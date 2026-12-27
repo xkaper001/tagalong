@@ -254,7 +254,7 @@ private fun ParamEditor(p: ParamSpec, value: String, bad: Boolean, onChange: (St
     val label = stringResource(p.label)
     val problem = if (bad && value.isNotEmpty()) stringResource(if (p.kind == ParamKind.Url) R.string.bad_url else R.string.bad_value) else null
     when (p.kind) {
-        ParamKind.OnOff -> ConnectedButtons(listOf(stringResource(R.string.on), stringResource(R.string.off)), if (value == "1") 0 else 1, { onChange(if (it == 0) "1" else "0") })
+        ParamKind.OnOff -> listOf(ActionRegistry.ON, ActionRegistry.OFF, ActionRegistry.TOGGLE).let { values -> ConnectedButtons(values.map { onOffName(context, it) }, values.indexOf(value), { onChange(values[it]) }) }
         ParamKind.Percent -> SliderRow("$label, $value%", value.toIntOrNull() ?: 0, 0..100, onChange = { onChange(it.toString()) })
         ParamKind.Time -> TimeRow(label, value.toIntOrNull() ?: 0) { onChange(it.toString()) }
         ParamKind.Days -> { Text(stringResource(R.string.repeat_on), style = Type.small, color = Tagalong.colors.onSurfaceVariant); DayPicker(value.map { it.digitToInt() }.toSet()) { onChange(it.sorted().joinToString("")) } }

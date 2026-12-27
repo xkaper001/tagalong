@@ -22,8 +22,10 @@ import dev.xkaper.tagalong.core.tasks.Need
 import dev.xkaper.tagalong.core.tasks.Step
 import dev.xkaper.tagalong.core.tasks.StepExecutor
 import dev.xkaper.tagalong.core.tasks.StepOutcome
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Calendar
 
@@ -54,13 +56,15 @@ class AndroidStepExecutor(
         if (ActionRegistry.problems(action).isNotEmpty()) return StepOutcome.Failed()
         spec.need?.let { if (!permissions.has(it)) return StepOutcome.NeedsPermission(it) }
         val p = action.params
-        val on = p["on"] == "1"
+        val toggle = p["on"] == ActionRegistry.TOGGLE
+        /** What to switch to. [now] tells the state that a toggle turns around. */
+        fun wanted(now: () -> Boolean) = if (toggle) !now() else p["on"] == ActionRegistry.ON
         fun level() = p["level"]?.toInt() ?: 0
         fun text(key: String) = p[key].orEmpty()
-        spec.switch?.let { return control.set(it, on) }
+        spec.switch?.let { return if (toggle) control.toggle(it) else control.set(it, p["on"] == ActionRegistry.ON) }
         return try {
             when (action.action) {
-                "dnd" -> doNotDisturb(on)
+                "dnd" -> doNotDisturb(wanted(::isQuiet))
                 "ringer" -> {
                     val mode = when (p["mode"]) { "sound" -> AudioManager.RINGER_MODE_NORMAL; "silent" -> AudioManager.RINGER_MODE_SILENT; else -> AudioManager.RINGER_MODE_VIBRATE }
                     audio.ringerMode = mode
@@ -73,10 +77,10 @@ class AndroidStepExecutor(
                     system(Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
                     system(Settings.System.SCREEN_BRIGHTNESS, (level() * 255 / 100).coerceAtLeast(1))
                 }
-                "auto_brightness" -> system(Settings.System.SCREEN_BRIGHTNESS_MODE, if (on) 1 else 0)
-                "auto_rotate" -> system(Settings.System.ACCELEROMETER_ROTATION, if (on) 1 else 0)
+                "auto_brightness" -> system(Settings.System.SCREEN_BRIGHTNESS_MODE, if (wanted { isSet(Settings.System.SCREEN_BRIGHTNESS_MODE) }) 1 else 0)
+                "auto_rotate" -> system(Settings.System.ACCELEROMETER_ROTATION, if (wanted { isSet(Settings.System.ACCELEROMETER_ROTATION) }) 1 else 0)
                 "screen_timeout" -> system(Settings.System.SCREEN_OFF_TIMEOUT, text("seconds").toInt() * 1000)
-                "flashlight" -> flashlight(on)
+                "flashlight" -> flashlight(if (toggle) null else p["on"] == ActionRegistry.ON)
                 "join_wifi" -> joinWifi(text("ssid"), text("password"))
                 "open_app" -> open(context.packageManager.getLaunchIntentForPackage(text("package")) ?: Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${text("package")}")))
                 "app_info" -> open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", text("package"), null)))
@@ -119,11 +123,14 @@ class AndroidStepExecutor(
         return StepOutcome.Failed()
     }
 
+    private fun isQuiet() = context.getSystemService(NotificationManager::class.java).currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL
+    private fun isSet(name: String) = Settings.System.getInt(context.contentResolver, name, 0) == 1
+
     private suspend fun doNotDisturb(on: Boolean): StepOutcome {
         val n = context.getSystemService(NotificationManager::class.java)
         n.setInterruptionFilter(if (on) NotificationManager.INTERRUPTION_FILTER_PRIORITY else NotificationManager.INTERRUPTION_FILTER_ALL)
         // From Android 15 an app can only end its own Do Not Disturb, not one the user started.
-        val result = checked { (n.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL) == on }
+        val result = checked { isQuiet() == on }
         return if (result == StepOutcome.Done) result else open(Intent("android.settings.ZEN_MODE_SETTINGS"))
     }
 
@@ -139,15 +146,18 @@ class AndroidStepExecutor(
         return checked { Settings.System.getInt(context.contentResolver, name, -1) == value }
     }
 
-    private suspend fun flashlight(on: Boolean): StepOutcome {
+    /** Null for [on] toggles. */
+    private suspend fun flashlight(on: Boolean?): StepOutcome {
         val cameras = context.getSystemService(CameraManager::class.java)
         val id = cameras.cameraIdList.firstOrNull { cameras.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true } ?: return StepOutcome.Failed()
-        val done = CompletableDeferred<Unit>()
-        val callback = object : CameraManager.TorchCallback() { override fun onTorchModeChanged(camera: String, enabled: Boolean) { if (camera == id && enabled == on) done.complete(Unit) } }
+        // Android reports the current state as soon as the callback is registered.
+        val state = MutableStateFlow<Boolean?>(null)
+        val callback = object : CameraManager.TorchCallback() { override fun onTorchModeChanged(camera: String, enabled: Boolean) { if (camera == id) state.value = enabled } }
         cameras.registerTorchCallback(callback, Handler(Looper.getMainLooper()))
         return try {
-            cameras.setTorchMode(id, on)
-            if (withTimeoutOrNull(2000) { done.await() } != null) StepOutcome.Done else StepOutcome.Failed()
+            val wanted = on ?: !(withTimeoutOrNull(2000) { state.filterNotNull().first() } ?: return StepOutcome.Failed())
+            cameras.setTorchMode(id, wanted)
+            if (withTimeoutOrNull(2000) { state.first { it == wanted } } != null) StepOutcome.Done else StepOutcome.Failed()
         } catch (_: android.hardware.camera2.CameraAccessException) { StepOutcome.Failed() } finally { cameras.unregisterTorchCallback(callback) }
     }
 
