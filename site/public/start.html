@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Getting started with TagAlong</title>
+<meta name="description" content="How to choose, write and use your first NFC tag, plus answers to common questions.">
+<meta name="theme-color" content="#f2fbf1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1410" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://tagalong.xkaper.dev/start">
+<meta property="og:title" content="Getting started with TagAlong">
+<meta property="og:description" content="How to choose, write and use your first NFC tag, plus answers to common questions.">
+<meta property="og:url" content="https://tagalong.xkaper.dev/start">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tagalong.xkaper.dev/social.png">
+<meta property="og:image:alt" content="TagAlong. Tap a tag.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<section class="block yellow first">
+  <div class="inner">
+    <header class="top">
+      <a class="brand" href="/"><span class="badge primary"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie12"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#contactless"/></svg></span>TagAlong</a>
+      <nav aria-label="Main"><a href="/start" aria-current="page">Getting started</a><a href="/download">Download</a><a href="https://github.com/xkaper001/TagAlong">Source</a></nav>
+    </header>
+    <div class="end">
+      <div><h1 class="long">Your first tag</h1><p class="lead">One sticker, one phone, and something you want to happen when they meet.</p></div>
+      <span class="badge gold"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie12"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#nfc"/></svg></span>
+    </div>
+  </div>
+</section>
+<section class="wrap plain">
+  <ol class="cards four">
+    <li><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#sell"/></svg></span><span class="n" aria-hidden="true">1</span><h3>Get a tag</h3><p>Any NTAG213, 215 or 216 sticker or card works. The next section helps you choose.</p></li>
+    <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#settings"/></svg></span><span class="n" aria-hidden="true">2</span><h3>Switch NFC on</h3><p>Look for NFC in your phone’s settings. If it is off, TagAlong gives you a button for it.</p></li>
+    <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#touch_app"/></svg></span><span class="n" aria-hidden="true">3</span><h3>Find the spot</h3><p>The antenna is on the back, often near the camera. “Find my antenna” in the toolbox helps.</p></li>
+    <li><span class="badge green"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-flower"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#edit_square"/></svg></span><span class="n" aria-hidden="true">4</span><h3>Write and touch</h3><p>Open Write, pick what goes on it, then hold the tag still until it says Written.</p></li>
+  </ol>
+</section>
+<section class="block green">
+  <div class="inner">
+    <h2>Which one to buy</h2>
+    <p class="lead">The number tells you how much fits. For most uses the smallest is enough.</p>
+    <ul class="sizes">
+      <li><div><h3>NTAG213</h3>144 bytes</div><div><span class="meter" style="--fill:16.2%"></span>A link or a Wi-Fi network. The usual pick.</div></li>
+      <li><div><h3>NTAG215</h3>504 bytes</div><div><span class="meter" style="--fill:56.8%"></span>A contact with details, a task, or several records together.</div></li>
+      <li><div><h3>NTAG216</h3>888 bytes</div><div><span class="meter" style="--fill:100.0%"></span>Long text and tasks with many steps.</div></li>
+    </ul>
+    <p><b>Sticking it on metal? Buy tags sold as “on-metal”. Ordinary ones stop working there.</b></p>
+  </div>
+</section>
+<section class="block pink" id="shizuku">
+  <div class="inner">
+    <div class="split">
+      <div>
+        <h2>Let tasks flip the switches</h2>
+        <p class="lead">Android keeps Wi-Fi, Bluetooth and hotspot away from ordinary apps, so a task opens the right page and you tap once. Shizuku, a free helper app, lets TagAlong flip them for you.</p>
+        <p><b>Only in the GitHub version. The Google Play version does not include it.</b></p>
+      </div>
+      <ol class="how">
+        <li>Install Shizuku from its website or your app store.</li>
+        <li>Open it and choose “Start via Wireless debugging”. Its own guide shows each step.</li>
+        <li>In TagAlong, open Settings, then Advanced control, and allow Shizuku.</li>
+        <li>Test each switch there. Phones differ, hotspot most of all.</li>
+        <li>After restarting your phone, start Shizuku again.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="wrap plain faq" id="faq">
+  <div>
+    <h2>Good questions</h2>
+    <p>Something else?</p>
+    <p class="buttons"><a class="btn small" href="https://github.com/xkaper001/TagAlong/issues">Ask on GitHub</a><a class="btn small quiet" href="mailto:tagalong@xkaper.dev">Email</a></p>
+  </div>
+  <div>
+    <details open><summary>My phone does not notice the tag<svg class="i" aria-hidden="true"><use href="/sprite.svg#keyboard_arrow_down"/></svg></summary><p>Check that NFC is on and the screen is unlocked. Move the tag slowly around the back of the phone, and take off thick or metal cases. If other tags work, the tag may be damaged or stuck to metal.</p></details>
+    <details><summary>Does the other person need TagAlong?<svg class="i" aria-hidden="true"><use href="/sprite.svg#keyboard_arrow_down"/></svg></summary><p>Not for links, which open on almost any recent phone. Android phones also handle Wi-Fi, contacts and most other common content. Tasks and webhooks do need TagAlong.</p></details>
+    <details><summary>Can it copy my bank, transit or door card?<svg class="i" aria-hidden="true"><use href="/sprite.svg#keyboard_arrow_down"/></svg></summary><p>No. Those cards protect their contents, and TagAlong does not try to get around that.</p></details>
+    <details><summary>Can I undo “Lock for good”?<svg class="i" aria-hidden="true"><use href="/sprite.svg#keyboard_arrow_down"/></svg></summary><p>No. A locked tag can be read forever and never changed again, by anyone. Set a password instead if you may want to edit it later.</p></details>
+    <details><summary>Can other people read my tag?<svg class="i" aria-hidden="true"><use href="/sprite.svg#keyboard_arrow_down"/></svg></summary><p>Yes. Anyone who can touch a tag can usually read it, including a Wi-Fi password. Use a guest network.</p></details>
+    <details><summary>Why does Wi-Fi open a page instead of switching?<svg class="i" aria-hidden="true"><use href="/sprite.svg#keyboard_arrow_down"/></svg></summary><p>Android does not let ordinary apps flip that switch. <a href="#shizuku">Set up Shizuku</a> with the GitHub version to make it automatic.</p></details>
+    <details><summary>Why is my MIFARE Classic tag not supported?<svg class="i" aria-hidden="true"><use href="/sprite.svg#keyboard_arrow_down"/></svg></summary><p>Reading those needs an NFC chip that only some phones have. NTAG stickers work on every phone with NFC.</p></details>
+    <details><summary>What does the app send?<svg class="i" aria-hidden="true"><use href="/sprite.svg#keyboard_arrow_down"/></svg></summary><p>Usage counts, device details and crash reports, through PostHog. Never what is on your tags, your passwords or your task names. <a href="/privacy">The privacy policy</a> lists everything.</p></details>
+    <details><summary>Is there an iPhone version?<svg class="i" aria-hidden="true"><use href="/sprite.svg#keyboard_arrow_down"/></svg></summary><p>No, TagAlong is for Android.</p></details>
+  </div>
+</section>
+</main>
+<footer class="wrap">
+  <a href="/privacy">Privacy policy</a>
+  <a href="https://github.com/xkaper001/TagAlong">GitHub</a>
+  <a href="https://github.com/xkaper001/TagAlong/blob/main/LICENSE">GPL-3.0 license</a>
+  <a href="mailto:tagalong@xkaper.dev">tagalong@xkaper.dev</a>
+</footer>
+</body>
+</html>

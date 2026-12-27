@@ -1,0 +1,103 @@
+/* The tap demo on the home page. */
+.hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(27.5rem, 100%), 1fr)); gap: 3rem 2.5rem; align-items: center }
+.pitch { display: grid; gap: 1.75rem }
+.pitch .lead { font-size: 1.375rem; max-width: 30em }
+.demo { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem 1.25rem; max-width: 31.25rem; width: 100%; margin-inline: auto }
+.hint { flex: 1 0 100%; text-align: center; font-size: 1.125rem; font-weight: 750 }
+.tags { flex: 1 1 6.5rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem .375rem }
+.tag { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .25rem; width: clamp(5.5rem, 26vw, 6.5rem); padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: .9375rem; font-weight: 750; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform .55s var(--spring) }
+.tag .badge { --size: 92px }
+.tag .badge > .s { stroke: #fff; stroke-width: 4 }
+.tag > span:last-child { transition: opacity .2s }
+.tag.up { z-index: 5 }
+.tag.up > span:last-child { opacity: 0 }
+.tag.held { transition: none; cursor: grabbing }
+.demo:not(.used) .tag:first-child .badge { animation: nudge 3.2s ease-in-out infinite }
+@keyframes nudge { 0%, 70%, 100% { transform: none } 80% { transform: translateX(12px) rotate(7deg) } 90% { transform: translateX(-3px) rotate(-3deg) } }
+
+/* The phone has a fixed size, so it never stretches. The screens are drawn at 390 x 844 and scaled down to fit. */
+.phone { position: relative; flex: none; width: 310px; height: 648px; padding: 10px; border-radius: 56px; background: #07140d; box-shadow: inset 0 0 0 2px #2f5241, 0 36px 60px -24px rgb(0 33 15 / .55) }
+.phone::before, .phone::after { content: ""; position: absolute; right: -4px; top: 150px; width: 5px; height: 46px; border-radius: 0 3px 3px 0; background: #0a2a1a }
+.phone::after { top: 212px; height: 86px }
+.glass { position: relative; width: 290px; height: 628px; border-radius: 46px; overflow: hidden; background: #f2fbf1 }
+.glass::after { content: ""; position: absolute; left: 138px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: #07140d }
+.fit { width: 390px; height: 844px; transform: scale(.74359); transform-origin: 0 0 }
+@media (max-width: 359px) { .phone { zoom: .8 } }
+
+.app { position: relative; display: flex; flex-direction: column; width: 390px; height: 844px; overflow: hidden; background: #f2fbf1; color: #0e1f15; font-size: 16px; line-height: 1.35 }
+.app .i { width: 24px; height: 24px }
+.app .badge > .i { width: 48%; height: 48% }
+.app-top { display: flex; justify-content: flex-end; align-items: center; gap: 8px; position: relative }
+.app-top > b { margin-inline-end: auto; font-size: 20px; font-weight: 800 }
+.app-top > span { display: flex; align-items: center; justify-content: center; gap: 8px; width: 48px; height: 48px; border-radius: 24px; background: #d3e7d6 }
+.app-top > .pill { width: auto; padding: 0 18px; font-size: 15px; font-weight: 700 }
+.app-title { font-size: 48px; font-weight: 900; font-stretch: 122%; letter-spacing: -1.4px; line-height: .96 }
+.morph { position: absolute }
+.morph path { animation: morph 9s var(--spring) infinite }
+
+.scan { padding: 44px 16px 0 }
+.scan .app-top { padding-inline-start: 4px }
+.scan .app-title { padding: 14px 4px 0; color: #00522f; font-size: 66px; font-stretch: 128%; letter-spacing: -2px }
+.target { position: relative; display: grid; place-items: center; height: 322px; margin-bottom: 8px }
+.target > .ring { position: absolute; width: 338px; height: 338px; fill: #d3e7d6; animation: spin 60s linear infinite }
+.target > .morph { width: 280px; height: 280px }
+.target > .badge { --size: 72px; position: absolute; right: 6px; top: -14px }
+.go { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 172px; height: 172px; border-radius: 60px; background: #00522f; color: #fff; font-size: 23px; font-weight: 850; font-stretch: 120% }
+.go .i { width: 82px; height: 82px }
+.modes { display: flex; gap: 3px; font-size: 15px; font-weight: 700 }
+.modes span { flex: 1 1 auto; display: grid; place-items: center; height: 48px; padding: 0 10px; border-radius: 8px; background: #d3e7d6 }
+.modes span:first-child { border-radius: 24px; background: #00522f; color: #fff }
+.modes span:last-child { border-radius: 8px 24px 24px 8px }
+.last { display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px 14px; border-radius: 28px; background: #ffe05c; color: #2b2200 }
+.last .badge { --size: 52px }
+.last > span:nth-child(2) { flex: 1 }
+.last small { display: block; font-size: 13.5px; font-weight: 600 }
+.last b { font-size: 19px; font-weight: 800 }
+.bar { position: absolute; inset: auto 16px 20px; display: flex; height: 74px; padding: 0 10px; border-radius: 37px; background: #00522f; color: #b5e8cb; font-size: 12.5px; font-weight: 750 }
+.bar > span { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 0 9px }
+.bar > .on { color: #fff }
+.bar > .on .i { color: #00210f; transform: translateY(-14px) scale(1.15) }
+.bar > .bulge { position: absolute; left: -5px; top: -38px; width: 98px; height: 98px; fill: #00522f }
+.bar > .bump { position: absolute; left: 9px; top: -24px; width: 70px; height: 70px; fill: #6bf5a8 }
+
+.reading { justify-content: flex-end; padding: 0 24px 60px; background: #003d23; color: #fff }
+.reading > .ring { position: absolute; left: -40px; top: 128px; width: 470px; height: 470px; fill: #00492b; animation: spin 50s linear infinite }
+.reading > .morph { left: 45px; top: 213px; width: 300px; height: 300px }
+.reading > .morph path { animation-duration: 3s }
+.reading > .i { position: absolute; left: 139px; top: 307px; width: 112px; height: 112px; color: #3d0028 }
+.reading .app-title { position: relative; font-size: 62px; letter-spacing: -2px }
+.reading .app-sub { position: relative; padding: 14px 0 20px; color: #c9ffdc; font-size: 20px; font-weight: 650 }
+
+.app-hero { position: relative; flex: none; display: flex; flex-direction: column; height: 330px; padding: 40px 20px 26px; border-radius: 0 0 48px 48px; overflow: hidden }
+.result.yellow .app-hero { --shape: #ffcb1f; background: #ffe05c; color: #2b2200 }
+.result.pink .app-hero { --shape: #ff8cc8; background: #ffb3da; color: #3d0028 }
+.result.green .app-hero { --shape: #0b6b41; background: #00522f; color: #fff }
+.app-hero > .badge { --size: 214px; --on: currentColor; position: absolute; right: -44px; top: 96px }
+.app-hero > .badge > .s { animation: spin 60s linear infinite }
+.app-hero > .badge > .i { width: 43%; height: 43% }
+.app-hero .app-top { justify-content: space-between; margin-bottom: auto }
+.app-hero .app-top > span { background: var(--shape) }
+.app-hero .app-title { position: relative }
+.app-hero .app-sub { position: relative; padding-top: 10px; font-size: 17px; font-weight: 650 }
+.app-body { padding: 20px 16px 0; animation: rise .55s var(--spring) }
+@keyframes rise { from { transform: translateY(60px) } }
+.app-h { padding: 0 4px 10px; font-size: 23px; font-weight: 850; font-stretch: 115% }
+.app-body ul { display: grid; gap: 3px }
+.app-body li { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 6px; background: #fff; color: #3f5346; font-size: 13.5px; font-weight: 500 }
+.app-body li:first-child { border-start-start-radius: 24px; border-start-end-radius: 24px }
+.app-body li:last-child { border-end-start-radius: 24px; border-end-end-radius: 24px }
+.app-body li b { display: block; color: #0e1f15; font-size: 16px; font-weight: 700 }
+.app-body li .badge { --size: 50px }
+.app-body dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px }
+.app-body dl div { padding: 12px 16px; border-radius: 20px; background: #fff }
+.app-body dt { color: #3f5346; font-size: 14px; font-weight: 600 }
+.app-body dd { font-size: 17px; font-weight: 800 }
+.app-cta { position: absolute; inset: auto 16px 26px; display: flex; align-items: center; justify-content: center; gap: 10px; height: 68px; border-radius: 34px; background: #00522f; color: #fff; font-size: 20px; font-weight: 750 }
+
+/* Safari does not morph shapes this way yet and shows the first shape. */
+@keyframes morph {
+  0%, 12%, 100% { d: path("M50.0 4.0C52.0 4.0 54.0 4.6 55.9 5.4C57.7 6.3 59.4 7.9 60.9 9.3C62.5 10.6 63.4 12.7 65.1 13.5C66.8 14.2 69.0 13.3 71.1 13.5C73.1 13.6 75.5 13.7 77.4 14.3C79.3 15.0 81.1 16.1 82.5 17.5C83.9 18.9 85.0 20.7 85.7 22.6C86.3 24.5 86.4 26.9 86.5 28.9C86.7 31.0 85.8 33.2 86.5 34.9C87.3 36.6 89.4 37.5 90.7 39.1C92.1 40.6 93.7 42.3 94.6 44.1C95.4 46.0 96.0 48.0 96.0 50.0C96.0 52.0 95.4 54.0 94.6 55.9C93.7 57.7 92.1 59.4 90.7 60.9C89.4 62.5 87.3 63.4 86.5 65.1C85.8 66.8 86.7 69.0 86.5 71.1C86.4 73.1 86.3 75.5 85.7 77.4C85.0 79.3 83.9 81.1 82.5 82.5C81.1 83.9 79.3 85.0 77.4 85.7C75.5 86.3 73.1 86.4 71.1 86.5C69.0 86.7 66.8 85.8 65.1 86.5C63.4 87.3 62.5 89.4 60.9 90.7C59.4 92.1 57.7 93.7 55.9 94.6C54.0 95.4 52.0 96.0 50.0 96.0C48.0 96.0 46.0 95.4 44.1 94.6C42.3 93.7 40.6 92.1 39.1 90.7C37.5 89.4 36.6 87.3 34.9 86.5C33.2 85.8 31.0 86.7 28.9 86.5C26.9 86.4 24.5 86.3 22.6 85.7C20.7 85.0 18.9 83.9 17.5 82.5C16.1 81.1 15.0 79.3 14.3 77.4C13.7 75.5 13.6 73.1 13.5 71.1C13.3 69.0 14.2 66.8 13.5 65.1C12.7 63.4 10.6 62.5 9.3 60.9C7.9 59.4 6.3 57.7 5.4 55.9C4.6 54.0 4.0 52.0 4.0 50.0C4.0 48.0 4.6 46.0 5.4 44.1C6.3 42.3 7.9 40.6 9.3 39.1C10.6 37.5 12.7 36.6 13.5 34.9C14.2 33.2 13.3 31.0 13.5 28.9C13.6 26.9 13.7 24.5 14.3 22.6C15.0 20.7 16.1 18.9 17.5 17.5C18.9 16.1 20.7 15.0 22.6 14.3C24.5 13.7 26.9 13.6 28.9 13.5C31.0 13.3 33.2 14.2 34.9 13.5C36.6 12.7 37.5 10.6 39.1 9.3C40.6 7.9 42.3 6.3 44.1 5.4C46.0 4.6 48.0 4.0 50.0 4.0Z") }
+  25%, 37% { d: path("M50.0 20.6C51.4 20.6 52.6 19.3 54.2 18.4C55.7 17.5 57.5 16.0 59.4 15.1C61.2 14.2 63.3 13.3 65.4 12.9C67.4 12.5 69.6 12.3 71.7 12.5C73.7 12.7 75.8 13.2 77.6 14.1C79.4 14.9 81.1 16.1 82.5 17.5C83.9 18.9 85.1 20.6 85.9 22.4C86.8 24.2 87.3 26.3 87.5 28.3C87.7 30.4 87.5 32.6 87.1 34.6C86.7 36.7 85.8 38.8 84.9 40.6C84.0 42.5 82.5 44.3 81.6 45.8C80.7 47.4 79.4 48.6 79.4 50.0C79.4 51.4 80.7 52.6 81.6 54.2C82.5 55.7 84.0 57.5 84.9 59.4C85.8 61.2 86.7 63.3 87.1 65.4C87.5 67.4 87.7 69.6 87.5 71.7C87.3 73.7 86.8 75.8 85.9 77.6C85.1 79.4 83.9 81.1 82.5 82.5C81.1 83.9 79.4 85.1 77.6 85.9C75.8 86.8 73.7 87.3 71.7 87.5C69.6 87.7 67.4 87.5 65.4 87.1C63.3 86.7 61.2 85.8 59.4 84.9C57.5 84.0 55.7 82.5 54.2 81.6C52.6 80.7 51.4 79.4 50.0 79.4C48.6 79.4 47.4 80.7 45.8 81.6C44.3 82.5 42.5 84.0 40.6 84.9C38.8 85.8 36.7 86.7 34.6 87.1C32.6 87.5 30.4 87.7 28.3 87.5C26.3 87.3 24.2 86.8 22.4 85.9C20.6 85.1 18.9 83.9 17.5 82.5C16.1 81.1 14.9 79.4 14.1 77.6C13.2 75.8 12.7 73.7 12.5 71.7C12.3 69.6 12.5 67.4 12.9 65.4C13.3 63.3 14.2 61.2 15.1 59.4C16.0 57.5 17.5 55.7 18.4 54.2C19.3 52.6 20.6 51.4 20.6 50.0C20.6 48.6 19.3 47.4 18.4 45.8C17.5 44.3 16.0 42.5 15.1 40.6C14.2 38.8 13.3 36.7 12.9 34.6C12.5 32.6 12.3 30.4 12.5 28.3C12.7 26.3 13.2 24.2 14.1 22.4C14.9 20.6 16.1 18.9 17.5 17.5C18.9 16.1 20.6 14.9 22.4 14.1C24.2 13.2 26.3 12.7 28.3 12.5C30.4 12.3 32.6 12.5 34.6 12.9C36.7 13.3 38.8 14.2 40.6 15.1C42.5 16.0 44.3 17.5 45.8 18.4C47.4 19.3 48.6 20.6 50.0 20.6Z") }
+  50%, 62% { d: path("M50.0 4.0C51.8 4.0 53.8 6.9 55.5 8.5C57.1 10.1 58.0 13.2 59.7 13.6C61.5 14.1 63.8 11.9 66.0 11.4C68.2 10.8 71.4 9.3 73.0 10.2C74.6 11.1 74.9 14.6 75.5 16.8C76.1 19.0 75.3 22.1 76.6 23.4C77.9 24.7 81.0 23.9 83.2 24.5C85.4 25.1 88.9 25.4 89.8 27.0C90.7 28.6 89.2 31.8 88.6 34.0C88.1 36.2 85.9 38.5 86.4 40.3C86.8 42.0 89.9 42.9 91.5 44.5C93.1 46.2 96.0 48.2 96.0 50.0C96.0 51.8 93.1 53.8 91.5 55.5C89.9 57.1 86.8 58.0 86.4 59.7C85.9 61.5 88.1 63.8 88.6 66.0C89.2 68.2 90.7 71.4 89.8 73.0C88.9 74.6 85.4 74.9 83.2 75.5C81.0 76.1 77.9 75.3 76.6 76.6C75.3 77.9 76.1 81.0 75.5 83.2C74.9 85.4 74.6 88.9 73.0 89.8C71.4 90.7 68.2 89.2 66.0 88.6C63.8 88.1 61.5 85.9 59.7 86.4C58.0 86.8 57.1 89.9 55.5 91.5C53.8 93.1 51.8 96.0 50.0 96.0C48.2 96.0 46.2 93.1 44.5 91.5C42.9 89.9 42.0 86.8 40.3 86.4C38.5 85.9 36.2 88.1 34.0 88.6C31.8 89.2 28.6 90.7 27.0 89.8C25.4 88.9 25.1 85.4 24.5 83.2C23.9 81.0 24.7 77.9 23.4 76.6C22.1 75.3 19.0 76.1 16.8 75.5C14.6 74.9 11.1 74.6 10.2 73.0C9.3 71.4 10.8 68.2 11.4 66.0C11.9 63.8 14.1 61.5 13.6 59.7C13.2 58.0 10.1 57.1 8.5 55.5C6.9 53.8 4.0 51.8 4.0 50.0C4.0 48.2 6.9 46.2 8.5 44.5C10.1 42.9 13.2 42.0 13.6 40.3C14.1 38.5 11.9 36.2 11.4 34.0C10.8 31.8 9.3 28.6 10.2 27.0C11.1 25.4 14.6 25.1 16.8 24.5C19.0 23.9 22.1 24.7 23.4 23.4C24.7 22.1 23.9 19.0 24.5 16.8C25.1 14.6 25.4 11.1 27.0 10.2C28.6 9.3 31.8 10.8 34.0 11.4C36.2 11.9 38.5 14.1 40.3 13.6C42.0 13.2 42.9 10.1 44.5 8.5C46.2 6.9 48.2 4.0 50.0 4.0Z") }
+  75%, 87% { d: path("M50.0 13.2C51.6 13.2 53.2 12.7 54.9 12.4C56.7 12.1 58.5 11.5 60.4 11.2C62.3 10.9 64.3 10.7 66.3 10.7C68.2 10.8 70.3 11.1 72.2 11.6C74.1 12.1 76.0 12.9 77.8 13.8C79.5 14.8 81.1 16.1 82.5 17.5C83.9 18.9 85.2 20.5 86.2 22.2C87.1 24.0 87.9 25.9 88.4 27.8C88.9 29.7 89.2 31.8 89.3 33.7C89.3 35.7 89.1 37.7 88.8 39.6C88.5 41.5 87.9 43.3 87.6 45.1C87.3 46.8 86.8 48.4 86.8 50.0C86.8 51.6 87.3 53.2 87.6 54.9C87.9 56.7 88.5 58.5 88.8 60.4C89.1 62.3 89.3 64.3 89.3 66.3C89.2 68.2 88.9 70.3 88.4 72.2C87.9 74.1 87.1 76.0 86.2 77.8C85.2 79.5 83.9 81.1 82.5 82.5C81.1 83.9 79.5 85.2 77.8 86.2C76.0 87.1 74.1 87.9 72.2 88.4C70.3 88.9 68.2 89.2 66.3 89.3C64.3 89.3 62.3 89.1 60.4 88.8C58.5 88.5 56.7 87.9 54.9 87.6C53.2 87.3 51.6 86.8 50.0 86.8C48.4 86.8 46.8 87.3 45.1 87.6C43.3 87.9 41.5 88.5 39.6 88.8C37.7 89.1 35.7 89.3 33.7 89.3C31.8 89.2 29.7 88.9 27.8 88.4C25.9 87.9 24.0 87.1 22.2 86.2C20.5 85.2 18.9 83.9 17.5 82.5C16.1 81.1 14.8 79.5 13.8 77.8C12.9 76.0 12.1 74.1 11.6 72.2C11.1 70.3 10.8 68.2 10.7 66.3C10.7 64.3 10.9 62.3 11.2 60.4C11.5 58.5 12.1 56.7 12.4 54.9C12.7 53.2 13.2 51.6 13.2 50.0C13.2 48.4 12.7 46.8 12.4 45.1C12.1 43.3 11.5 41.5 11.2 39.6C10.9 37.7 10.7 35.7 10.7 33.7C10.8 31.8 11.1 29.7 11.6 27.8C12.1 25.9 12.9 24.0 13.8 22.2C14.8 20.5 16.1 18.9 17.5 17.5C18.9 16.1 20.5 14.8 22.2 13.8C24.0 12.9 25.9 12.1 27.8 11.6C29.7 11.1 31.8 10.8 33.7 10.7C35.7 10.7 37.7 10.9 39.6 11.2C41.5 11.5 43.3 12.1 45.1 12.4C46.8 12.7 48.4 13.2 50.0 13.2Z") }
+}

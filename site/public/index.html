@@ -4,22 +4,225 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TagAlong: read, write and copy NFC tags</title>
-<meta name="description" content="An Android app that reads, writes and copies NFC tags, and runs tasks with a tap.">
+<meta name="description" content="A free, open source Android app that reads, writes and copies NFC tags, and runs tasks with a tap.">
+<meta name="theme-color" content="#f2fbf1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1410" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://tagalong.xkaper.dev/">
+<meta property="og:title" content="TagAlong: read, write and copy NFC tags">
+<meta property="og:description" content="A free, open source Android app that reads, writes and copies NFC tags, and runs tasks with a tap.">
+<meta property="og:url" content="https://tagalong.xkaper.dev/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tagalong.xkaper.dev/social.png">
+<meta property="og:image:alt" content="TagAlong. Tap a tag.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/demo.css">
+<script src="/site.js" defer></script>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="/"><img src="/icon.svg" alt="">TagAlong</a><a href="mailto:tagalong@xkaper.dev">Contact</a></div></header>
-<main class="wrap">
-<div class="hero"><div><h1>Tap<br>a tag</h1><p>TagAlong is an Android app that reads, writes and copies NFC tags, and runs tasks when you touch one.</p><span class="soon">Coming to Google Play</span></div><img src="/hero.svg" alt=""></div>
-<div class="parts">
-<section class="read"><h2>Read</h2><p>See what is on a tag, down to every byte. Links show their full address before they open.</p></section>
-<section class="write"><h2>Write</h2><p>Put links, Wi-Fi, contacts, places and more on a tag. Every write is read back and checked.</p></section>
-<section class="tasks"><h2>Run tasks</h2><p>Quiet at night, music in the car, a timer in the kitchen. Tasks from someone else&#8217;s tag always ask first.</p></section>
-<section class="yours"><h2>Keep it yours</h2><p>No account and no ads. Your tags, tasks and passwords are stored on your phone.</p></section>
-</div>
-<p class="note">Your phone needs NFC. TagAlong cannot copy bank, transit or door cards.</p>
+<main>
+<section class="block mint first">
+  <div class="inner">
+    <header class="top">
+      <a class="brand" href="/"><span class="badge primary"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie12"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#contactless"/></svg></span>TagAlong</a>
+      <nav aria-label="Main"><a href="/start">Getting started</a><a href="/download">Download</a><a href="https://github.com/xkaper001/TagAlong">Source</a></nav>
+    </header>
+    <div class="hero">
+      <div class="pitch">
+        <h1>Tap<br>a tag</h1>
+        <p class="lead">TagAlong reads, writes and copies NFC tags on Android, and runs tasks when you touch one. Free and open source.</p>
+        <p class="buttons"><a class="btn" href="/download"><svg class="i" aria-hidden="true"><use href="/sprite.svg#download"/></svg>Download</a><a class="btn soft" href="/start">Your first tag</a></p>
+        <!-- When a store goes live, change its word here, in the block at the end of this page and on /download. -->
+        <ul class="status" aria-label="Where to get it">
+        <li><svg class="i" aria-hidden="true"><use href="/sprite.svg#code"/></svg><b>GitHub</b> ready</li>
+        <li><svg class="i" aria-hidden="true"><use href="/sprite.svg#sync"/></svg><b>Obtainium</b> ready</li>
+        <li><svg class="i" aria-hidden="true"><use href="/sprite.svg#storefront"/></svg><b>Google Play</b> in testing</li>
+        <li><svg class="i" aria-hidden="true"><use href="/sprite.svg#inventory_2"/></svg><b>F-Droid</b> planned</li>
+      </ul>
+      </div>
+      <div class="demo" role="group" aria-label="Demo: touch a tag to the phone">
+        <p class="hint" aria-live="polite">Go on, drag a tag onto the phone.</p>
+        <div class="tags">
+          <button type="button" class="tag" data-tag="wifi" aria-label="Touch the Guest Wi-Fi tag to the phone"><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#wifi"/></svg></span><span>Guest Wi-Fi</span></button>
+          <button type="button" class="tag" data-tag="menu" aria-label="Touch the Café menu tag to the phone"><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-flower"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#local_cafe"/></svg></span><span>Café menu</span></button>
+          <button type="button" class="tag" data-tag="bedtime" aria-label="Touch the Bedtime tag to the phone"><span class="badge green"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie12"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#bedtime"/></svg></span><span>Bedtime</span></button>
+        </div>
+        <div class="phone" id="phone" aria-hidden="true">
+          <div class="glass"><div class="fit">
+            <div class="app scan" data-screen="idle">
+              <p class="app-top"><b>TagAlong</b><span class="pill"><svg class="i" aria-hidden="true"><use href="/sprite.svg#credit_card"/></svg>My card</span><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#settings"/></svg></span></p>
+              <p class="app-title">Tap<br>a tag</p>
+              <div class="target"><svg class="s ring" aria-hidden="true"><use href="/sprite.svg#shape-cookie12"/></svg><svg class="morph" viewBox="0 0 100 100" aria-hidden="true"><path fill="#6bf5a8" d="M50.0 4.0C52.0 4.0 54.0 4.6 55.9 5.4C57.7 6.3 59.4 7.9 60.9 9.3C62.5 10.6 63.4 12.7 65.1 13.5C66.8 14.2 69.0 13.3 71.1 13.5C73.1 13.6 75.5 13.7 77.4 14.3C79.3 15.0 81.1 16.1 82.5 17.5C83.9 18.9 85.0 20.7 85.7 22.6C86.3 24.5 86.4 26.9 86.5 28.9C86.7 31.0 85.8 33.2 86.5 34.9C87.3 36.6 89.4 37.5 90.7 39.1C92.1 40.6 93.7 42.3 94.6 44.1C95.4 46.0 96.0 48.0 96.0 50.0C96.0 52.0 95.4 54.0 94.6 55.9C93.7 57.7 92.1 59.4 90.7 60.9C89.4 62.5 87.3 63.4 86.5 65.1C85.8 66.8 86.7 69.0 86.5 71.1C86.4 73.1 86.3 75.5 85.7 77.4C85.0 79.3 83.9 81.1 82.5 82.5C81.1 83.9 79.3 85.0 77.4 85.7C75.5 86.3 73.1 86.4 71.1 86.5C69.0 86.7 66.8 85.8 65.1 86.5C63.4 87.3 62.5 89.4 60.9 90.7C59.4 92.1 57.7 93.7 55.9 94.6C54.0 95.4 52.0 96.0 50.0 96.0C48.0 96.0 46.0 95.4 44.1 94.6C42.3 93.7 40.6 92.1 39.1 90.7C37.5 89.4 36.6 87.3 34.9 86.5C33.2 85.8 31.0 86.7 28.9 86.5C26.9 86.4 24.5 86.3 22.6 85.7C20.7 85.0 18.9 83.9 17.5 82.5C16.1 81.1 15.0 79.3 14.3 77.4C13.7 75.5 13.6 73.1 13.5 71.1C13.3 69.0 14.2 66.8 13.5 65.1C12.7 63.4 10.6 62.5 9.3 60.9C7.9 59.4 6.3 57.7 5.4 55.9C4.6 54.0 4.0 52.0 4.0 50.0C4.0 48.0 4.6 46.0 5.4 44.1C6.3 42.3 7.9 40.6 9.3 39.1C10.6 37.5 12.7 36.6 13.5 34.9C14.2 33.2 13.3 31.0 13.5 28.9C13.6 26.9 13.7 24.5 14.3 22.6C15.0 20.7 16.1 18.9 17.5 17.5C18.9 16.1 20.7 15.0 22.6 14.3C24.5 13.7 26.9 13.6 28.9 13.5C31.0 13.3 33.2 14.2 34.9 13.5C36.6 12.7 37.5 10.6 39.1 9.3C40.6 7.9 42.3 6.3 44.1 5.4C46.0 4.6 48.0 4.0 50.0 4.0Z"/></svg><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-burst"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#nfc"/></svg></span><span class="go"><svg class="i" aria-hidden="true"><use href="/sprite.svg#contactless-fill"/></svg>Scan</span></div>
+              <p class="modes"><span>Read</span><span>Read and save</span><span>Many</span></p>
+              <p class="last"><span class="badge ink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#wifi"/></svg></span><span><small>Last scan, 10:42</small><b>Studio guest sticker</b></span><svg class="i" aria-hidden="true"><use href="/sprite.svg#arrow_forward"/></svg></p>
+              <p class="bar"><svg class="s bulge" aria-hidden="true"><use href="/sprite.svg#shape-cookie12"/></svg><svg class="s bump" aria-hidden="true"><use href="/sprite.svg#shape-cookie12"/></svg><span class="on"><svg class="i" aria-hidden="true"><use href="/sprite.svg#contactless"/></svg>Scan</span><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#edit_square"/></svg>Write</span><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#bolt"/></svg>Tasks</span><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#handyman"/></svg>Tools</span><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#bookmarks"/></svg>Library</span></p>
+            </div>
+            <div class="app reading" data-screen="read" hidden>
+              <svg class="s ring" aria-hidden="true"><use href="/sprite.svg#shape-cookie12"/></svg><svg class="morph" viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffb3da" d="M50.0 4.0C51.8 4.0 53.8 6.9 55.5 8.5C57.1 10.1 58.0 13.2 59.7 13.6C61.5 14.1 63.8 11.9 66.0 11.4C68.2 10.8 71.4 9.3 73.0 10.2C74.6 11.1 74.9 14.6 75.5 16.8C76.1 19.0 75.3 22.1 76.6 23.4C77.9 24.7 81.0 23.9 83.2 24.5C85.4 25.1 88.9 25.4 89.8 27.0C90.7 28.6 89.2 31.8 88.6 34.0C88.1 36.2 85.9 38.5 86.4 40.3C86.8 42.0 89.9 42.9 91.5 44.5C93.1 46.2 96.0 48.2 96.0 50.0C96.0 51.8 93.1 53.8 91.5 55.5C89.9 57.1 86.8 58.0 86.4 59.7C85.9 61.5 88.1 63.8 88.6 66.0C89.2 68.2 90.7 71.4 89.8 73.0C88.9 74.6 85.4 74.9 83.2 75.5C81.0 76.1 77.9 75.3 76.6 76.6C75.3 77.9 76.1 81.0 75.5 83.2C74.9 85.4 74.6 88.9 73.0 89.8C71.4 90.7 68.2 89.2 66.0 88.6C63.8 88.1 61.5 85.9 59.7 86.4C58.0 86.8 57.1 89.9 55.5 91.5C53.8 93.1 51.8 96.0 50.0 96.0C48.2 96.0 46.2 93.1 44.5 91.5C42.9 89.9 42.0 86.8 40.3 86.4C38.5 85.9 36.2 88.1 34.0 88.6C31.8 89.2 28.6 90.7 27.0 89.8C25.4 88.9 25.1 85.4 24.5 83.2C23.9 81.0 24.7 77.9 23.4 76.6C22.1 75.3 19.0 76.1 16.8 75.5C14.6 74.9 11.1 74.6 10.2 73.0C9.3 71.4 10.8 68.2 11.4 66.0C11.9 63.8 14.1 61.5 13.6 59.7C13.2 58.0 10.1 57.1 8.5 55.5C6.9 53.8 4.0 51.8 4.0 50.0C4.0 48.2 6.9 46.2 8.5 44.5C10.1 42.9 13.2 42.0 13.6 40.3C14.1 38.5 11.9 36.2 11.4 34.0C10.8 31.8 9.3 28.6 10.2 27.0C11.1 25.4 14.6 25.1 16.8 24.5C19.0 23.9 22.1 24.7 23.4 23.4C24.7 22.1 23.9 19.0 24.5 16.8C25.1 14.6 25.4 11.1 27.0 10.2C28.6 9.3 31.8 10.8 34.0 11.4C36.2 11.9 38.5 14.1 40.3 13.6C42.0 13.2 42.9 10.1 44.5 8.5C46.2 6.9 48.2 4.0 50.0 4.0Z"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#nfc"/></svg>
+              <p class="app-title">Hold still</p><p class="app-sub">Reading the tag</p>
+              <svg aria-hidden="true" viewBox="0 0 342 24" width="342" height="24"><path d="M4 12q7.5 -10 15.0 0t15.0 0q7.5 -10 15.0 0t15.0 0q7.5 -10 15.0 0t15.0 0q7.5 -10 15.0 0t15.0 0q7.5 -10 15.0 0t15.0 0q7.5 -10 15.0 0t15.0 0q7.5 -10 15.0 0t15.0 0q7.5 -10 15.0 0t15.0 0" fill="none" stroke="#6bf5a8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M256 12H338" stroke="#0a5a38" stroke-width="8" stroke-linecap="round"></path></svg>
+            </div>
+            <div class="app result yellow" data-screen="wifi" hidden>
+              <div class="app-hero"><span class="badge "><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-flower"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#wifi"/></svg></span><p class="app-top"><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#arrow_back"/></svg></span><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#share"/></svg></span></p><p class="app-title">Guest<br>Wi-Fi</p><p class="app-sub">Sticker by the front desk</p></div>
+              <div class="app-body"><p class="app-h">1 record</p><ul><li><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#wifi"/></svg></span><span><b>Fern Studio Guest</b>Wi-Fi network</span></li></ul><dl><div><dt>Chip</dt><dd>NTAG213</dd></div><div><dt>Standard</dt><dd>Type 2, NFC-A</dd></div><div><dt>Writing</dt><dd>Open</dd></div><div><dt>Password</dt><dd>None</dd></div></dl></div>
+              <p class="app-cta"><svg class="i" aria-hidden="true"><use href="/sprite.svg#wifi"/></svg>Join network</p>
+            </div>
+            <div class="app result pink" data-screen="menu" hidden>
+              <div class="app-hero"><span class="badge "><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#local_cafe"/></svg></span><p class="app-top"><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#arrow_back"/></svg></span><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#share"/></svg></span></p><p class="app-title">Café<br>menu</p><p class="app-sub">Sticker on table 4</p></div>
+              <div class="app-body"><p class="app-h">1 record</p><ul><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#link"/></svg></span><span><b>fern.example/menu</b>The full address, before it opens</span></li></ul><dl><div><dt>Chip</dt><dd>NTAG213</dd></div><div><dt>Standard</dt><dd>Type 2, NFC-A</dd></div><div><dt>Writing</dt><dd>Open</dd></div><div><dt>Password</dt><dd>None</dd></div></dl></div>
+              <p class="app-cta"><svg class="i" aria-hidden="true"><use href="/sprite.svg#open_in_new"/></svg>Open link</p>
+            </div>
+            <div class="app result green" data-screen="bedtime" hidden>
+              <div class="app-hero"><span class="badge "><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#bedtime"/></svg></span><p class="app-top"><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#arrow_back"/></svg></span><span><svg class="i" aria-hidden="true"><use href="/sprite.svg#share"/></svg></span></p><p class="app-title">Bedtime</p><p class="app-sub">Tag on the nightstand</p></div>
+              <div class="app-body"><p class="app-h">4 steps</p><ul><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#do_not_disturb_on"/></svg></span><span><b>Do Not Disturb</b>On</span></li><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#alarm"/></svg></span><span><b>Set an alarm</b>06:45 on weekdays</span></li><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#light_mode"/></svg></span><span><b>Brightness</b>10%</span></li><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#flashlight_on"/></svg></span><span><b>Flashlight</b>Off</span></li></ul></div>
+              <p class="app-cta"><svg class="i" aria-hidden="true"><use href="/sprite.svg#play_arrow"/></svg>Run now</p>
+            </div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="block yellow">
+  <div class="inner">
+    <h2>29 things to put on a sticker</h2>
+    <p class="lead">Pick one, or stack several on the same tag. TagAlong shows how much space is left, then reads every write back to check it.</p>
+    <ul class="wall">
+      <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#link"/></svg></span>Link</li>
+      <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#text_fields"/></svg></span>Text</li>
+      <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#mail"/></svg></span>Email</li>
+      <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#sms"/></svg></span>Message</li>
+      <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#call"/></svg></span>Call</li>
+      <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#videocam"/></svg></span>Video call</li>
+      <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#public"/></svg></span>Social profile</li>
+      <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#search"/></svg></span>Web search</li>
+      <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#qr_code_2"/></svg></span>From a QR code</li>
+      <li><span class="badge white"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#wifi"/></svg></span>Wi-Fi</li>
+      <li><span class="badge white"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#location_on"/></svg></span>Location</li>
+      <li><span class="badge white"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#home"/></svg></span>Address</li>
+      <li><span class="badge white"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#directions_car"/></svg></span>Directions</li>
+      <li><span class="badge white"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#travel_explore"/></svg></span>Nearby search</li>
+      <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#id_card"/></svg></span>Contact</li>
+      <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#folder"/></svg></span>File link</li>
+      <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#photo_library"/></svg></span>Photo link</li>
+      <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#play_arrow"/></svg></span>Video link</li>
+      <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#payments"/></svg></span>Pay link</li>
+      <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#currency_bitcoin"/></svg></span>Crypto address</li>
+      <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#star"/></svg></span>Review link</li>
+      <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#event"/></svg></span>Calendar event</li>
+      <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#health_and_safety"/></svg></span>Emergency info</li>
+      <li><span class="badge green"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#bluetooth"/></svg></span>Bluetooth</li>
+      <li><span class="badge green"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#rocket_launch"/></svg></span>Open an app</li>
+      <li><span class="badge green"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#bolt"/></svg></span>Task</li>
+      <li><span class="badge green"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#web"/></svg></span>Webhook</li>
+      <li><span class="badge green"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#code"/></svg></span>Custom URI</li>
+      <li><span class="badge green"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#tag"/></svg></span>MIME data</li>
+    </ul>
+  </div>
+</section>
+<section class="block pink">
+  <div class="inner">
+    <div class="split">
+      <div>
+        <h2>One tap, many things</h2>
+        <p class="lead">Stick a tag where you do the same thing every day. Add conditions, waits and repeats when a routine needs them.</p>
+        <p><b>Found a tag that is not yours? Its task shows every step and asks before it runs.</b></p>
+      </div>
+      <div class="routines">
+        <div class="tabs" role="group" aria-label="Example routines">
+          <button type="button" aria-pressed="true" data-routine="bedtime"><svg class="i" aria-hidden="true"><use href="/sprite.svg#bedtime"/></svg>Bedtime</button>
+          <button type="button" aria-pressed="false" data-routine="car"><svg class="i" aria-hidden="true"><use href="/sprite.svg#directions_car"/></svg>Car</button>
+          <button type="button" aria-pressed="false" data-routine="kitchen"><svg class="i" aria-hidden="true"><use href="/sprite.svg#timer"/></svg>Kitchen</button>
+        </div>
+        <ul class="steps" id="routine-bedtime"><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#do_not_disturb_on"/></svg></span><span><b>Do Not Disturb</b>On</span></li><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#alarm"/></svg></span><span><b>Set an alarm</b>06:45 on weekdays</span></li><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#light_mode"/></svg></span><span><b>Brightness</b>10%</span></li></ul>
+        <ul class="steps" id="routine-car" hidden><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#volume_off"/></svg></span><span><b>Volume</b>Media up, ringer down</span></li><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#music_note"/></svg></span><span><b>Play music</b>Carry on where you stopped</span></li><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#rocket_launch"/></svg></span><span><b>Open an app</b>Your maps app</span></li></ul>
+        <ul class="steps" id="routine-kitchen" hidden><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#timer"/></svg></span><span><b>Start a timer</b>9 minutes, for the pasta</span></li><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#light_mode"/></svg></span><span><b>Keep the recipe readable</b>Brightness up</span></li><li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#link"/></svg></span><span><b>Open a link</b>Your shopping list</span></li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="block green">
+  <div class="inner">
+    <h2>The whole toolbox</h2>
+    <p class="lead">For the day you need more than read and write.</p>
+    <div class="toolbox">
+      <div>
+        <h3>Everyday</h3>
+        <ul>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#content_copy"/></svg></span>Copy a tag</li>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#stacks"/></svg></span>Write many from a CSV</li>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#ink_eraser"/></svg></span>Erase and format</li>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#qr_code_2"/></svg></span>Tag to QR, QR to tag</li>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#compare_arrows"/></svg></span>Compare two tags</li>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie8"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#cell_tower"/></svg></span>Use the phone as a tag</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Inspect</h3>
+        <ul>
+          <li><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#memory"/></svg></span>See every byte</li>
+          <li><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#save"/></svg></span>Save and restore dumps</li>
+          <li><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#verified"/></svg></span>Check for a genuine NXP chip</li>
+          <li><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#speed"/></svg></span>Read the tap counter</li>
+          <li><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#touch_app"/></svg></span>Find your antenna</li>
+          <li><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#directions_bus"/></svg></span>Read some transit cards</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Protect</h3>
+        <ul>
+          <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#password"/></svg></span>Set a password</li>
+          <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#lock_open"/></svg></span>Remove a password</li>
+          <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#lock"/></svg></span>Lock for good</li>
+          <li><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#key"/></svg></span>Keep MIFARE Classic keys</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Expert</h3>
+        <ul>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#terminal"/></svg></span>Send raw commands</li>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#fingerprint"/></svg></span>Add serial and counter to links</li>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#web"/></svg></span>Send scans to a URL</li>
+          <li><span class="badge mint"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#code"/></svg></span>Edit bytes by hand</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="wrap plain">
+  <h2>Open, and honest about it</h2>
+  <div class="cards three">
+    <article><span class="badge green"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-clover"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#code"/></svg></span><h3>Read the code</h3><p>TagAlong is free software under the GPL-3.0. Look inside, build it yourself or send a fix.</p><p class="more"><a href="https://github.com/xkaper001/TagAlong">Open the repository</a></p></article>
+    <article><span class="badge pink"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie4"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#lock"/></svg></span><h3>Your tags stay with you</h3><p>No account and no ads. Passwords and keys are encrypted on your phone. The app does send usage counts and crash reports, never what is on your tags.</p><p class="more"><a href="/privacy">Read the privacy policy</a></p></article>
+    <article><span class="badge yellow"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie6"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#credit_card"/></svg></span><h3>What it will not do</h3><p>It cannot copy bank, transit or door cards. MIFARE Classic tags work only on some phones.</p><p class="more"><a href="/start#faq">More questions</a></p></article>
+  </div>
+</section>
+<section class="block mint">
+  <div class="inner">
+    <div class="end">
+      <div>
+        <h2>Take it along</h2>
+        <p class="lead">Android 8 or newer, on a phone with NFC.</p>
+        <p class="buttons"><a class="btn big" href="/download"><svg class="i" aria-hidden="true"><use href="/sprite.svg#download"/></svg>Choose a download</a></p>
+        <ul class="status" aria-label="Where to get it">
+        <li><svg class="i" aria-hidden="true"><use href="/sprite.svg#code"/></svg><b>GitHub</b> ready</li>
+        <li><svg class="i" aria-hidden="true"><use href="/sprite.svg#sync"/></svg><b>Obtainium</b> ready</li>
+        <li><svg class="i" aria-hidden="true"><use href="/sprite.svg#storefront"/></svg><b>Google Play</b> in testing</li>
+        <li><svg class="i" aria-hidden="true"><use href="/sprite.svg#inventory_2"/></svg><b>F-Droid</b> planned</li>
+      </ul>
+      </div>
+      <span class="badge primary spin"><svg class="s" aria-hidden="true"><use href="/sprite.svg#shape-cookie12"/></svg><svg class="i" aria-hidden="true"><use href="/sprite.svg#contactless"/></svg></span>
+    </div>
+  </div>
+</section>
 </main>
-<footer><div class="wrap"><a href="/privacy">Privacy policy</a><a href="mailto:tagalong@xkaper.dev">tagalong@xkaper.dev</a></div></footer>
+<footer class="wrap">
+  <a href="/privacy">Privacy policy</a>
+  <a href="https://github.com/xkaper001/TagAlong">GitHub</a>
+  <a href="https://github.com/xkaper001/TagAlong/blob/main/LICENSE">GPL-3.0 license</a>
+  <a href="mailto:tagalong@xkaper.dev">tagalong@xkaper.dev</a>
+</footer>
 </body>
 </html>
