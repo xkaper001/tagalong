@@ -340,6 +340,8 @@ fun AntennaRoute(vm: AntennaViewModel = hiltViewModel()) {
 
 @Composable
 fun AntennaScreen(ui: AntennaUi, onBack: () -> Unit = {}, onMove: (Float, Float) -> Unit = { _, _ -> }, onSave: () -> Unit = {}) {
+    val haptics = LocalHaptics.current
+    LaunchedEffect(ui.level) { when (ui.level) { TouchLevel.Found -> haptics.tick(); TouchLevel.Steady -> haptics.strike(); TouchLevel.None -> Unit } }
     val p = Tones.pink
     val soft = Tone(lerp(p.container, Color.White, 0.45f), p.content)
     Screen(background = p.container, contentColor = p.content, spacing = 12.dp, top = { TopRow(onBack, tone = soft) }, bottom = { BigButton(stringResource(if (ui.saved) R.string.remembered else R.string.remember_spot), onSave, Modifier.fillMaxWidth(), D.drawable.ic_check, Tones.onPink) }) {

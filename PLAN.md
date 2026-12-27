@@ -53,6 +53,7 @@ You asked to be asked first. Since you wanted no stops, here is every one, so yo
 | Wi-Fi state, change Wi-Fi state | Suggest a network from a tag, check Wi-Fi switches | Never, granted on install |
 | Bluetooth, Bluetooth admin | Android 11 and older only: the Bluetooth switch | Never, granted on install |
 | Set alarm | Alarm and timer steps | Never, granted on install |
+| Vibrate | A long pulse for success, two short for failure, light ticks. You approved this one | Never, granted on install |
 | Do Not Disturb access | Do Not Disturb steps | When such a step is added |
 | Change system settings | Brightness and screen steps | When such a step is added |
 | Camera | Scanning QR codes | When the QR camera opens |
@@ -93,7 +94,7 @@ Android Studio opens the folder directly. On the command line:
 ```
 
 ```bash
-./gradlew testDebugUnitTest :app:testFullDebugUnitTest
+./gradlew :core:ndef:test :core:chips:test :core:tasks:test testDebugUnitTest :app:testFullDebugUnitTest
 ```
 
 The second one also redraws every screen into `screenshots/`. For your own release key, copy `keystore.properties.example` to `keystore.properties` and fill it in.

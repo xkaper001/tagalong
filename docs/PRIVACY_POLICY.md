@@ -18,7 +18,7 @@ Last updated: [date]. Contact: [your name and address or email].
 
 **Camera.** Used only to scan QR codes, on your phone. No picture is kept or sent.
 
-**Other permissions.** NFC to read and write tags. Network access only for the web features above. Do Not Disturb and system settings access only for task steps that you add. In the version with advanced control, Shizuku or root is used only for the switches you pick.
+**Other permissions.** Vibration for feedback only. NFC to read and write tags. Network access only for the web features above. Do Not Disturb and system settings access only for task steps that you add. In the version with advanced control, Shizuku or root is used only for the switches you pick.
 
 **Children.** The app does not knowingly collect data from anyone, children included.
 

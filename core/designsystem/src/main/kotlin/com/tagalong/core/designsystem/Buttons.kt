@@ -37,15 +37,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -55,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /** Container and content color, used together so contrast is decided once. */
@@ -163,6 +163,7 @@ fun ButtonRow(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
  */
 @Composable
 fun ConnectedButtons(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier, icons: List<Int>? = null, enabled: Boolean = true) {
+    val haptics = LocalHaptics.current
     var stacked by remember { mutableStateOf(false) }
     Layout({
         options.forEachIndexed { i, text ->
@@ -175,7 +176,7 @@ fun ConnectedButtons(options: List<String>, selected: Int, onSelect: (Int) -> Un
             val back by animateColorAsState(if (on) Tagalong.colors.primary else Tagalong.colors.surfaceContainerHigh, Tagalong.motion.fastEffectsSpec(), label = "back")
             val front by animateColorAsState(if (on) Tagalong.colors.onPrimary else Tagalong.colors.onSurface, Tagalong.motion.fastEffectsSpec(), label = "front")
             Box(
-                Modifier.clip(shape).background(back).selectable(on, enabled = enabled, role = Role.RadioButton) { onSelect(i) }.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                Modifier.clip(shape).background(back).selectable(on, enabled = enabled, role = Role.RadioButton) { if (!on) haptics.tick(); onSelect(i) }.heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
                 Alignment.Center,
             ) {
                 CompositionLocalProvider(LocalContentColor provides front) {
@@ -214,7 +215,7 @@ fun ConnectedButtons(options: List<String>, selected: Int, onSelect: (Int) -> Un
 fun HoldButton(text: String, dialogTitle: String, dialogText: String, dialogConfirm: String, onConfirm: () -> Unit, modifier: Modifier = Modifier, icon: Int? = null, enabled: Boolean = true) {
     val fill = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
+    val haptics = LocalHaptics.current
     var asking by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf(false) }
     val tone = Tones.danger
@@ -228,9 +229,11 @@ fun HoldButton(text: String, dialogTitle: String, dialogText: String, dialogConf
                 if (!enabled) return@pointerInput
                 detectTapGestures(onPress = {
                     hint = false
-                    val job = scope.launch {
-                        fill.animateTo(1f, tween(HOLD_MILLIS, easing = LinearEasing))
-                        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    haptics.build(HOLD_MILLIS)
+                    // Real time, also when animations are switched off. Otherwise a single tap would be enough.
+                    val job = scope.launch(RealTime) {
+                        try { fill.animateTo(1f, tween(HOLD_MILLIS, easing = LinearEasing)) } catch (e: CancellationException) { haptics.stop(); throw e }
+                        haptics.strike()
                         onConfirm()
                         fill.snapTo(0f)
                     }
@@ -253,3 +256,4 @@ fun HoldButton(text: String, dialogTitle: String, dialogText: String, dialogConf
 }
 
 private const val HOLD_MILLIS = 1600
+private object RealTime : MotionDurationScale { override val scaleFactor = 1f }

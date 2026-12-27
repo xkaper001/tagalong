@@ -43,6 +43,13 @@ Use the `full` debug build. Have ready: two or three **spare** NTAG213, 215 or 2
 ## Be a tag
 - [ ] Share a card and touch another phone to yours, both ways round.
 
+## Feel
+- [ ] One long pulse when a tag works, two short when it is pulled away.
+- [ ] A light tick on tabs, switches, options and when a dragged step changes place.
+- [ ] Hold to lock builds up and stops at once when you let go. **On a spare tag**, check with animations switched off that a short tap does not lock.
+- [ ] Find my antenna ticks when it finds the tag and knocks when it is steady. Lifting the tag is silent.
+- [ ] Settings, Buzz off: nothing buzzes. On again: you feel the long pulse.
+
 ## Look and feel
 - [ ] The marker moves and changes shape between tabs, without stutter.
 - [ ] Largest text size, dark theme, TalkBack, and animations switched off.

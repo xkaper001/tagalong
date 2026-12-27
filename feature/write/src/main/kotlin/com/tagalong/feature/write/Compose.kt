@@ -196,8 +196,9 @@ private fun RecordChips(b: Build, onSelect: (Int) -> Unit, onAdd: () -> Unit) {
                 val on = i == b.selected
                 val label = stringResource(d.type.look.label)
                 val tone = d.type.tone()
+                val haptics = LocalHaptics.current
                 Row(
-                    Modifier.clip(CircleShape).background(if (on) tone.container else Tagalong.colors.surfaceContainerHigh).selectable(on, role = Role.Tab) { onSelect(i) }.semantics { contentDescription = label }
+                    Modifier.clip(CircleShape).background(if (on) tone.container else Tagalong.colors.surfaceContainerHigh).selectable(on, role = Role.Tab) { if (!on) haptics.tick(); onSelect(i) }.semantics { contentDescription = label }
                         .heightIn(min = 56.dp).padding(start = 8.dp, end = if (on) 18.dp else 8.dp),
                     Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
                 ) {

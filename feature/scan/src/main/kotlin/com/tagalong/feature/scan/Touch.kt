@@ -15,9 +15,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -96,13 +94,15 @@ fun TouchRoute(vm: TouchViewModel = hiltViewModel()) {
 /** Haptics and sound for every finished job, wherever it runs. */
 @Composable
 fun TagFeedback(bench: TagWorkbench, settings: SettingsStore) {
-    val haptics = LocalHapticFeedback.current
+    val haptics = LocalHaptics.current
     val audio = LocalContext.current.getSystemService(AudioManager::class.java)
-    LaunchedEffect(bench) {
+    LaunchedEffect(bench, haptics) {
         bench.state.collect { state ->
+            // The antenna finder keeps going and has its own signals.
+            if ((state as? BenchState.Done)?.job?.kind == JobKind.Antenna || (state as? BenchState.Interrupted)?.job?.kind == JobKind.Antenna || (state as? BenchState.Failed)?.job?.kind == JobKind.Antenna) return@collect
             val good = when (state) { is BenchState.Done -> true; is BenchState.Interrupted, is BenchState.Failed -> false; else -> return@collect }
             val s = settings.now()
-            if (s.buzz) haptics.performHapticFeedback(if (good) HapticFeedbackType.LongPress else HapticFeedbackType.Reject)
+            if (good) haptics.success() else haptics.failure()
             if (s.sound && audio.ringerMode == AudioManager.RINGER_MODE_NORMAL) runCatching {
                 val tone = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 70)
                 tone.startTone(if (good) ToneGenerator.TONE_PROP_ACK else ToneGenerator.TONE_PROP_NACK, 200)

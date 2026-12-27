@@ -3,7 +3,7 @@
     <string name="make_it_yours">Make it yours</string>
     <string name="light">Light</string><string name="dark">Dark</string><string name="match_phone">Match phone</string>
     <string name="when_read">When a tag is read</string>
-    <string name="buzz">Buzz</string><string name="buzz_text">A long pulse means it worked</string>
+    <string name="buzz">Buzz</string><string name="buzz_text">Long means it worked, two short mean it didn’t</string>
     <string name="sound">Play a sound</string><string name="sound_text">Off in silent mode</string>
     <string name="open_links">Open links by itself</string><string name="open_links_off">Off: you see the address first</string><string name="open_links_on">On: https links open right away</string>
     <string name="keep">Save every scan</string><string name="settings_keep_text">Kept on this phone only</string>

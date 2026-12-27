@@ -6,6 +6,7 @@ import com.tagalong.core.chips.ChipModel
 import com.tagalong.core.ndef.*
 import com.tagalong.core.nfc.*
 import com.tagalong.core.tasks.*
+import org.junit.Assert.assertEquals
 import org.junit.Assert.*
 import org.junit.BeforeClass
 import org.junit.Rule
@@ -78,6 +79,7 @@ class AppFlowTest {
         throw AssertionError("\"$text\" is missing. On screen: $seen", e)
     }
     private fun press(text: String) { see(text); rule.onAllNodes((hasText(text) or hasContentDescription(text)) and hasClickAction()).onFirst().let { runCatching { it.performScrollTo() }; it.performClick() } }
+    private fun buzz() = org.robolectric.Shadows.shadowOf(rule.activity.getSystemService(android.os.VibratorManager::class.java).defaultVibrator)
     private val link = Draft.of(RecordType.Link, FieldId.Url to "https://example.com/hello")
 
     @Test fun `a tag opens its page, and back returns to Scan`() {
@@ -87,7 +89,10 @@ class AppFlowTest {
     }
 
     @Test fun `an interrupted read says nothing changed and tries again`() {
-        see("Scan"); val t = tag(link); touch(t, loseAfter = 2); see("Nothing on it changed"); touch(t); see("example.com/hello")
+        see("Scan"); val t = tag(link); touch(t, loseAfter = 2); see("Nothing on it changed")
+        assertEquals("two short pulses", listOf(0L, 70L, 110L, 70L), buzz().pattern?.toList())
+        touch(t); see("example.com/hello")
+        rule.waitUntil(5_000) { buzz().milliseconds == 320L }
     }
 
     @Test fun `every tab opens`() {

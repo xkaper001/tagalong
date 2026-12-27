@@ -7,12 +7,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tagalong.core.data.ScanDesk
 import com.tagalong.core.data.SettingsStore
 import com.tagalong.core.data.ThemeMode
 import com.tagalong.core.designsystem.Palette
+import com.tagalong.core.designsystem.Haptics
+import com.tagalong.core.designsystem.LocalHaptics
 import com.tagalong.core.designsystem.TagalongTheme
 import com.tagalong.core.nfc.NfcController
 import com.tagalong.core.nfc.TagWorkbench
@@ -35,6 +39,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var launcher: Launcher
     @Inject lateinit var opener: RecordOpener
 
+    private val haptics by lazy { Haptics.of(this) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -44,11 +50,14 @@ class MainActivity : ComponentActivity() {
             val s by settings.settings.collectAsStateWithLifecycle(null)
             // One frame of plain background until the theme is known, so the wrong one never flashes.
             val now = s ?: return@setContent
+            SideEffect { haptics.on = now.buzz }
             val dark = when (now.theme) { ThemeMode.Light -> false; ThemeMode.Dark -> true; ThemeMode.Phone -> isSystemInDarkTheme() }
             TagalongTheme(Palette.entries.firstOrNull { it.name == now.palette } ?: Palette.Fern, dark) {
-                AppFrame(bench, desk, settings, opener)
-                TagFeedback(bench, settings)
-                FakeTaps(bench, nfc)
+                CompositionLocalProvider(LocalHaptics provides haptics) {
+                    AppFrame(bench, desk, settings, opener)
+                    TagFeedback(bench, settings)
+                    FakeTaps(bench, nfc)
+                }
             }
         }
     }

@@ -134,9 +134,10 @@ fun SwitchRow(
     title: String, on: Boolean, onChange: (Boolean) -> Unit, shape: Shape, modifier: Modifier = Modifier, subtitle: String? = null, icon: Int? = null,
     tone: Tone = Tones.row, enabled: Boolean = true, art: @Composable () -> Unit = { SwitchArt(on, enabled) },
 ) {
+    val haptics = LocalHaptics.current
     CompositionLocalProvider(LocalContentColor provides tone.content) {
         Row(
-            modifier.fillMaxWidth().clip(shape).background(tone.container).toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = onChange)
+            modifier.fillMaxWidth().clip(shape).background(tone.container).toggleable(on, enabled = enabled, role = Role.Switch) { haptics.tick(); onChange(it) }
                 .heightIn(min = 66.dp).padding(horizontal = 14.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

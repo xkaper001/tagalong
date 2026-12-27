@@ -57,6 +57,7 @@ fun SettingsRoute(vm: SettingsViewModel = hiltViewModel()) {
 
 @Composable
 fun SettingsScreen(s: AppSettings, onBack: () -> Unit = {}, onChange: ((AppSettings) -> AppSettings) -> Unit = {}, onOpen: (Route) -> Unit = {}) {
+    val haptics = LocalHaptics.current
     var language by rememberSaveable { mutableStateOf(false) }
     ToolScreen(stringResource(R.string.make_it_yours), onBack, headlineMaxLines = 1, spacing = 10.dp) {
         Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(34.dp)) {
@@ -67,7 +68,7 @@ fun SettingsScreen(s: AppSettings, onBack: () -> Unit = {}, onChange: ((AppSetti
         }
         SectionTitle(stringResource(R.string.when_read), Modifier.padding(start = 4.dp, top = 10.dp))
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            SwitchRow(stringResource(R.string.buzz), s.buzz, { v -> onChange { it.copy(buzz = v) } }, segmentShape(0, 4), subtitle = stringResource(R.string.buzz_text), icon = D.drawable.ic_touch_app)
+            SwitchRow(stringResource(R.string.buzz), s.buzz, { v -> if (v) haptics.success(sample = true); onChange { it.copy(buzz = v) } }, segmentShape(0, 4), subtitle = stringResource(R.string.buzz_text), icon = D.drawable.ic_touch_app)
             SwitchRow(stringResource(R.string.sound), s.sound, { v -> onChange { it.copy(sound = v) } }, segmentShape(1, 4), subtitle = stringResource(R.string.sound_text), icon = if (s.sound) D.drawable.ic_volume_up else D.drawable.ic_volume_off)
             SwitchRow(stringResource(R.string.open_links), s.openLinks, { v -> onChange { it.copy(openLinks = v) } }, segmentShape(2, 4), subtitle = stringResource(if (s.openLinks) R.string.open_links_on else R.string.open_links_off), icon = D.drawable.ic_public)
             SwitchRow(stringResource(R.string.keep), s.keepScans, { v -> onChange { it.copy(keepScans = v) } }, segmentShape(3, 4), subtitle = stringResource(R.string.settings_keep_text), icon = D.drawable.ic_bookmarks)
@@ -104,8 +105,9 @@ fun LicensesScreen(onBack: () -> Unit = {}) {
 @Composable
 private fun Swatch(p: Palette, on: Boolean, onClick: () -> Unit) {
     val name = p.name
+    val haptics = LocalHaptics.current
     Column(
-        Modifier.clip(RoundedCornerShape(24.dp)).background(if (on) Tagalong.colors.primaryContainer else Tagalong.extra.row).selectable(on, role = Role.RadioButton, onClick = onClick).padding(10.dp, 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.clip(RoundedCornerShape(24.dp)).background(if (on) Tagalong.colors.primaryContainer else Tagalong.extra.row).selectable(on, role = Role.RadioButton) { if (!on) haptics.tick(); onClick() }.padding(10.dp, 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Canvas(Modifier.size(60.dp).clip(if (on) RoundedCornerShape(topStart = 22.dp, topEnd = 4.dp, bottomEnd = 22.dp, bottomStart = 22.dp) else CircleShape)) {
             val h = Size(size.width / 2, size.height / 2)

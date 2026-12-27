@@ -188,6 +188,7 @@ private fun StepLine(row: Row.StepRow, step: Step, routes: Map<SystemSwitch, Pro
     val inOtherwise = row.path.parents.lastOrNull()?.second == Branch.Otherwise
     val path by rememberUpdatedState(row.path)
     val handle = stringResource(R.string.drag, title)
+    val haptics = LocalHaptics.current
     ItemRow(
         title, RoundedCornerShape(33.dp), Modifier.padding(start = (22 * row.depth).dp).semantics { customActions = listOf(CustomAccessibilityAction(up) { onMove(row.path, false); true }, CustomAccessibilityAction(down) { onMove(row.path, true); true }) },
         subtitle = about, onClick = onEdit, onClickLabel = stringResource(D.string.edit),
@@ -197,9 +198,10 @@ private fun StepLine(row: Row.StepRow, step: Step, routes: Map<SystemSwitch, Pro
                 var moved = 0f
                 var at = path
                 val line = 72.dp.toPx()
-                detectVerticalDragGestures({ moved = 0f; at = path }) { change, dy ->
+                fun step(down: Boolean) { val to = onMove(at, down); if (to != at) haptics.tick(); at = to }
+                detectVerticalDragGestures({ moved = 0f; at = path; haptics.tick() }) { change, dy ->
                     change.consume(); moved += dy
-                    if (moved > line) { moved -= line; at = onMove(at, true) } else if (moved < -line) { moved += line; at = onMove(at, false) }
+                    if (moved > line) { moved -= line; step(true) } else if (moved < -line) { moved += line; step(false) }
                 }
             }, Alignment.Center) { Symbol(D.drawable.ic_drag_indicator, Modifier.size(24.dp)) }
         },
@@ -280,10 +282,11 @@ private fun SliderRow(text: String, value: Int, range: IntRange, onChange: (Int)
 private fun DayPicker(days: Set<Int>, onChange: (Set<Int>) -> Unit) {
     val short = stringArrayResource(R.array.days_short)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val haptics = LocalHaptics.current
         (1..7).forEach { d ->
             val on = d in days
             val tone = if (on) Tones.primary else Tones.quiet
-            Box(Modifier.clip(CircleShape).background(tone.container).semantics { selected = on }.clickable(role = Role.Checkbox) { onChange(if (on) days - d else days + d) }.heightIn(min = 48.dp).padding(horizontal = 14.dp), Alignment.Center) { Text((if (on) "✓ " else "") + short[d - 1], style = Type.label, color = tone.content) }
+            Box(Modifier.clip(CircleShape).background(tone.container).semantics { selected = on }.clickable(role = Role.Checkbox) { haptics.tick(); onChange(if (on) days - d else days + d) }.heightIn(min = 48.dp).padding(horizontal = 14.dp), Alignment.Center) { Text((if (on) "✓ " else "") + short[d - 1], style = Type.label, color = tone.content) }
         }
     }
 }

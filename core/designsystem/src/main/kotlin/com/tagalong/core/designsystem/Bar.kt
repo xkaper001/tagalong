@@ -113,6 +113,7 @@ val BarHeight = 74.dp + 14.dp + 24.dp
 @Composable
 fun ShapeShifterBar(selected: MainTab, onSelect: (MainTab) -> Unit, modifier: Modifier = Modifier) {
     val marker = rememberMarker(selected)
+    val haptics = LocalHaptics.current
     val morph = remember(marker.from, marker.to) { Morph(marker.from.form.polygon, marker.to.form.polygon) }
     val color by animateColorAsState(selected.tone().container, Tagalong.motion.defaultEffectsSpec(), label = "marker")
     val bar = Tagalong.extra.bar
@@ -135,7 +136,7 @@ fun ShapeShifterBar(selected: MainTab, onSelect: (MainTab) -> Unit, modifier: Mo
                     val on = tab == selected
                     val lift by animateFloatAsState(if (on) 1f else 0f, Tagalong.motion.defaultSpatialSpec(), label = "lift")
                     Column(
-                        Modifier.weight(1f).fillMaxHeight().selectable(on, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(tab) },
+                        Modifier.weight(1f).fillMaxHeight().selectable(on, remember { MutableInteractionSource() }, null, role = Role.Tab) { if (!on) haptics.tick(); onSelect(tab) },
                         Arrangement.Top, Alignment.CenterHorizontally,
                     ) {
                         Symbol(tab.icon, Modifier.padding(top = 13.dp).size(24.dp).graphicsLayer { translationY = -14.5.dp.toPx() * lift; scaleX = 1f + 0.15f * lift; scaleY = scaleX }, tint = if (on) tab.tone().content else Tagalong.extra.onBarQuiet)
@@ -151,6 +152,7 @@ fun ShapeShifterBar(selected: MainTab, onSelect: (MainTab) -> Unit, modifier: Mo
 @Composable
 fun ShapeShifterRail(selected: MainTab, onSelect: (MainTab) -> Unit, onScan: () -> Unit, modifier: Modifier = Modifier) {
     val marker = rememberMarker(selected)
+    val haptics = LocalHaptics.current
     val morph = remember(marker.from, marker.to) { Morph(marker.from.form.polygon, marker.to.form.polygon) }
     val color by animateColorAsState(selected.tone().container, Tagalong.motion.defaultEffectsSpec(), label = "marker")
     val bar = Tagalong.extra.bar
@@ -181,7 +183,7 @@ fun ShapeShifterRail(selected: MainTab, onSelect: (MainTab) -> Unit, onScan: () 
                     MainTab.entries.forEach { tab ->
                         val on = tab == selected
                         val lift by animateFloatAsState(if (on) 1f else 0f, Tagalong.motion.defaultSpatialSpec(), label = "lift")
-                        Box(Modifier.fillMaxWidth().height(slot).selectable(on, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(tab) }) {
+                        Box(Modifier.fillMaxWidth().height(slot).selectable(on, remember { MutableInteractionSource() }, null, role = Role.Tab) { if (!on) haptics.tick(); onSelect(tab) }) {
                             Symbol(tab.icon, Modifier.offset(y = 34.dp * scale - 12.dp).align(Alignment.TopCenter).size(24.dp).graphicsLayer { translationX = (if (mirrored) -12 else 12).dp.toPx() * lift; scaleX = 1f + 0.15f * lift; scaleY = scaleX }, tint = if (on) tab.tone().content else Tagalong.extra.onBarQuiet)
                             TabLabel(stringResource(tab.label), Type.bar.copy(textAlign = TextAlign.Center), Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp * scale), if (on) Tagalong.extra.onBar else Tagalong.extra.onBarQuiet, align = TextAlign.Center)
                         }
