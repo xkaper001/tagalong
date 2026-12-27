@@ -1,5 +1,6 @@
 package dev.xkaper.tagalong.core.designsystem
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,7 +78,7 @@ fun HomeRow(actions: @Composable RowScope.() -> Unit) {
  */
 @Composable
 fun Screen(
-    modifier: Modifier = Modifier, background: Color = Tagalong.colors.surface, contentColor: Color = Tagalong.colors.onSurface, spacing: Dp = 10.dp, scroll: Boolean = true,
+    modifier: Modifier = Modifier, background: Color = Tagalong.colors.surface, contentColor: Color = Tagalong.colors.onSurface, spacing: Dp = 10.dp, scroll: Boolean = true, scrollState: ScrollState = rememberScrollState(),
     top: @Composable () -> Unit = {}, bottom: (@Composable ColumnScope.() -> Unit)? = null, bottomBackground: Color? = null, floating: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
 ) {
     val bar = LocalBarSpace.current
@@ -87,7 +88,7 @@ fun Screen(
             Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)), horizontalAlignment = Alignment.CenterHorizontally) {
                 val insets = WindowInsets.safeDrawing.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)
                 Column(
-                    Modifier.weight(1f).fillMaxWidth().then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    Modifier.weight(1f).fillMaxWidth().then(if (scroll) Modifier.verticalScroll(scrollState) else Modifier)
                         .then(if (bottom == null) Modifier.windowInsetsPadding(insets) else Modifier), horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Column(Modifier.widthIn(max = 640.dp).fillMaxWidth().padding(PaddingValues(16.dp, 8.dp, 16.dp, 16.dp + if (bottom == null) bar else 0.dp)), Arrangement.spacedBy(spacing)) {

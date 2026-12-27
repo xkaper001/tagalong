@@ -211,6 +211,17 @@ class WideScreensTest : Screens() {
         val page = rule.onNodeWithTag("page").getUnclippedBoundsInRoot()
         assertTrue("${button.bottom} against ${page.bottom - BarHeight}", button.bottom <= page.bottom - BarHeight)
     }
+
+    @Test fun `new answers scroll into view`() {
+        fun lines(n: Int) = (1..n).flatMap { listOf(ConsoleLine(true, "30 %02X".format(it)), ConsoleLine(false, "answer $it")) }
+        var ui by mutableStateOf(ConsoleUi(lines(1), ChipModel.Ntag213, true)); var room by mutableStateOf(800.dp)
+        rule.setContent { TagalongTheme { Box(Modifier.fillMaxWidth().height(room)) { ConsoleScreen(ui) } } }
+        for (n in 2..12) { rule.runOnIdle { ui = ui.copy(lines = lines(n)) }; rule.waitForIdle(); rule.onNodeWithText("answer $n").assertIsDisplayed() }
+        // The keyboard opens.
+        rule.runOnIdle { room = 480.dp }; rule.waitForIdle()
+        rule.onNodeWithText("answer 12").assertIsDisplayed()
+        rule.onNodeWithText("answer 1").assertIsNotDisplayed()
+    }
 }
 
 /** A real chip's public example, the same one the chip tests use. */

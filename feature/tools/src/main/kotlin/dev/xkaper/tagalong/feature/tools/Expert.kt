@@ -134,8 +134,12 @@ fun ConsoleScreen(ui: ConsoleUi, onBack: () -> Unit = {}, onSend: (String) -> Un
         // Anything that writes outside the records, or that this app does not know, gets a warning first.
         if (b != null) { if (NtagCommands.isRisky(b, ui.chip?.layout) || (ui.chip?.family == ChipFamily.Type2 || ui.chip == null) && NtagCommands.describe(b) == null || ui.chip != null && ui.chip.family != ChipFamily.Type2) warn = text else submit(text) }
     }
+    val scroll = rememberScrollState()
+    val still = LocalReduceMotion.current
+    // Follows the talk to its end: when a line comes in, and when the keyboard takes away room.
+    LaunchedEffect(ui.lines) { if (ui.lines.isNotEmpty()) snapshotFlow { scroll.maxValue }.collectLatest { if (still) scroll.scrollTo(it) else scroll.animateScrollTo(it) } }
     Screen(
-        background = dark, contentColor = on, spacing = 8.dp, top = { TopRow(onBack, tone = button) { RoundButton(D.drawable.ic_history, stringResource(R.string.past_commands), { history = true }, tone = button, enabled = ui.history.isNotEmpty()); RoundButton(if (ui.saved) D.drawable.ic_check else D.drawable.ic_save, stringResource(R.string.save_talk), onSave, tone = button, enabled = ui.lines.isNotEmpty()) } },
+        background = dark, contentColor = on, spacing = 8.dp, scrollState = scroll, top = { TopRow(onBack, tone = button) { RoundButton(D.drawable.ic_history, stringResource(R.string.past_commands), { history = true }, tone = button, enabled = ui.history.isNotEmpty()); RoundButton(if (ui.saved) D.drawable.ic_check else D.drawable.ic_save, stringResource(R.string.save_talk), onSave, tone = button, enabled = ui.lines.isNotEmpty()) } },
         bottomBackground = panel,
         bottom = {
             Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { listOf(R.string.q_version to "60", R.string.q_read to "30 04", R.string.q_fast to "3A 04 0F", R.string.q_signature to "3C 00", R.string.q_counter to "39 02").forEach { (l, c) -> PillButton(stringResource(l), { text = c }, tone = button) } }
