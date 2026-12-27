@@ -13,8 +13,8 @@
 
 `.github/workflows/ci.yml` runs the tests and both release builds on every push to `main` and every pull request.
 
-## First upload
-Google's upload service only accepts an app that already has a build. So upload the first bundle by hand in Play Console, under Internal testing. That version code is then used up, and the first tag must be a higher version.
+## Before the app is public
+Version 1.0.0 (10000) was uploaded by hand on 27 December 2026, because Google's upload service only accepts an app that already has a build.
 
 Until the app has been published once, Google only takes drafts, and you roll each one out in Play Console. After that, set the repository variable `PLAY_STATUS` to `completed`, so uploads reach your testers at once.
 

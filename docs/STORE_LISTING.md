@@ -35,4 +35,4 @@ Good to know: your phone needs NFC. Some switches, like Wi-Fi, open a system pan
 
 **Category:** Tools
 
-**Before publishing:** sign with your own key, add phone screenshots, and check Google Play's current policy on the system settings and Do Not Disturb permissions.
+**Before publishing:** check Google Play's current policy on the system settings and Do Not Disturb permissions.
