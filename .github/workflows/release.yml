@@ -1,0 +1,71 @@
+name: Release to Google Play
+
+# A tag such as v1.0.1 tests, signs and uploads that version to the internal testing track.
+# Moving it on to more people is done by hand in Play Console.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GRADLE_ARGS: --console=plain --no-configuration-cache --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+  BUNDLE: app/build/outputs/bundle/playRelease/app-play-release.aab
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check that the tag matches tagalong.version
+        run: |
+          version=$(sed -n 's/^tagalong\.version=//p' gradle.properties)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but gradle.properties says $version."
+            exit 1
+          fi
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { cache-read-only: true }
+      - name: Run all tests
+        run: eval "./gradlew $GRADLE_ARGS :core:ndef:test :core:chips:test :core:tasks:test testDebugUnitTest :app:testFullDebugUnitTest"
+      - name: Build the signed bundle
+        env:
+          UPLOAD_KEY_BASE64: ${{ secrets.UPLOAD_KEY_BASE64 }}
+          TAGALONG_STORE_FILE: ${{ runner.temp }}/upload.jks
+          TAGALONG_STORE_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+          TAGALONG_KEY_ALIAS: upload
+          TAGALONG_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          printf %s "$UPLOAD_KEY_BASE64" | base64 -d > "$TAGALONG_STORE_FILE"
+          trap 'rm -f "$TAGALONG_STORE_FILE"' EXIT
+          eval "./gradlew $GRADLE_ARGS :app:bundlePlayRelease"
+          expected=$(keytool -exportcert -keystore "$TAGALONG_STORE_FILE" -alias upload -storepass:env TAGALONG_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          actual=$(keytool -printcert -jarfile "$BUNDLE" | sed -n 's/.*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
+          if [ "$expected" != "$actual" ]; then echo "::error::The bundle is not signed with the upload key."; exit 1; fi
+      - name: Keep the bundle and the map of shortened names
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tagalong-${{ github.ref_name }}
+          path: |
+            ${{ env.BUNDLE }}
+            app/build/outputs/mapping/playRelease/mapping.txt
+          retention-days: 90
+      - name: Upload to internal testing
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: dev.xkaper.tagalong
+          releaseFiles: ${{ env.BUNDLE }}
+          mappingFile: app/build/outputs/mapping/playRelease/mapping.txt
+          tracks: internal
+          # Google only takes drafts until the app is published for the first time. After that, set PLAY_STATUS to completed.
+          status: ${{ vars.PLAY_STATUS || 'draft' }}

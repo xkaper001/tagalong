@@ -103,6 +103,6 @@ Android Studio opens the folder directly. On the command line:
 ./gradlew :core:ndef:test :core:chips:test :core:tasks:test testDebugUnitTest :app:testFullDebugUnitTest
 ```
 
-The second one also redraws every screen into `screenshots/`. For your own release key, copy `keystore.properties.example` to `keystore.properties` and fill it in.
+The second one also redraws every screen into `screenshots/`. Signing, versions and Google Play are in `docs/RELEASING.md`.
 
 Debug builds show a **Test tag** button on devices without working NFC, such as an emulator. Release builds do not contain it.

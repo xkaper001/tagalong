@@ -8,8 +8,15 @@ plugins {
     id("tagalong.screenshots")
 }
 
-// Your own release key. Copy keystore.properties.example to keystore.properties and fill it in.
-val signing = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load) }
+// The upload key. On this computer it comes from keystore.properties, on GitHub from the environment. See docs/RELEASING.md.
+val signingFile = Properties().apply { rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load) }
+fun signing(name: String): String? = providers.environmentVariable("TAGALONG_" + name.replace(Regex("[A-Z]")) { "_" + it.value }.uppercase()).orNull?.ifEmpty { null }
+    ?: signingFile.getProperty(name)?.ifEmpty { null }
+
+// The one place for the version. Google Play needs a higher code for every upload, and 1.2.3 becomes 10203.
+val appVersion = providers.gradleProperty("tagalong.version").get()
+val appVersionCode = appVersion.split(".").map { it.toInt() }.also { require(it.size == 3 && it[1] < 100 && it[2] < 100) { "tagalong.version must look like 1.2.3" } }
+    .let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
 
 android {
     tagalongDefaults()
@@ -18,8 +25,8 @@ android {
         // RecordCodec.EXTERNAL_DOMAIN and the nfc path in the manifest repeat this ID. Never change one without the others.
         applicationId = "dev.xkaper.tagalong"
         targetSdk = Sdk.TARGET
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersion
     }
     flavorDimensions += "power"
     productFlavors {
@@ -29,11 +36,13 @@ android {
         create("play") { dimension = "power" }
     }
     signingConfigs {
-        if (signing.isNotEmpty()) create("release") {
-            storeFile = rootProject.file(signing.getProperty("storeFile"))
-            storePassword = signing.getProperty("storePassword")
-            keyAlias = signing.getProperty("keyAlias")
-            keyPassword = signing.getProperty("keyPassword")
+        signing("storeFile")?.let { file ->
+            create("release") {
+                storeFile = rootProject.file(file)
+                storePassword = signing("storePassword")
+                keyAlias = signing("keyAlias")
+                keyPassword = signing("keyPassword")
+            }
         }
     }
     buildTypes {
