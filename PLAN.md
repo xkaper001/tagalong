@@ -6,16 +6,16 @@ You asked for the whole app in one go, with your testing at the end. So this pla
 
 | Milestone | Built | Still needs you |
 |---|---|---|
-| 1. Foundation | Yes | Look at the bar's motion on a phone |
-| 2. Read | Yes, tested on fake tags | Read a real NTAG |
-| 3. Write | Yes, all 29 types tested on fake tags | Write several to real tags |
-| 4. Library | Yes | Restart the phone, restore a backup |
-| 5. Everyday and inspecting tools | Yes, tested on fake tags | Real tags; a Japanese transit card if you have one |
-| 6. Protection and expert tools | Yes, tested on fake tags | **Spare** tags only |
-| 7. Tasks and Be a tag | Yes | Wi-Fi, Bluetooth and hotspot, with and without Shizuku; a second phone |
-| 8. Release | Release builds (not yet started on a phone) and drafts are ready | Your key, review of the drafts |
+| 1. Foundation | Yes, opens on a phone | Look at the bar's motion |
+| 2. Read | Yes, 5 real tags read | A tag from NXP itself; pulling a tag away while reading |
+| 3. Write | Yes, all 29 types tested on fake tags. Link and Wi-Fi arrived on real tags, with a false "The check failed" (B3) | Retest B3 and B4 |
+| 4. Library | Yes, a backup restored on the phone | Groups, search, restarting the phone |
+| 5. Everyday and inspecting tools | Yes, tested on fake tags. Copy, write many and erase were tried on real tags and showed B1 to B3 | Retest those; compare, dumps, the tap counter; a Japanese transit card if you have one |
+| 6. Protection and expert tools | Yes, tested on fake tags. Only raw commands ran on real tags | Passwords, locks, byte editing. **Spare** tags only |
+| 7. Tasks and Be a tag | Yes, one task ran from a real tag | Wi-Fi, Bluetooth and hotspot, with and without Shizuku; a second phone |
+| 8. Release | Release builds and drafts are ready. The phone test ran on a release build | Your key, review of the drafts |
 
-**Nothing has run on a phone or touched a real tag.** Every check so far ran on a computer.
+**One phone test so far, on 27 December 2026**, with 5 tags on a OnePlus CPH2767. It found bugs B1 to B7. They are fixed in code and pass tests on a computer, but the fixes have not run on a phone. Results and what to retest: [docs/TESTING.md](docs/TESTING.md).
 
 ## Modules
 
@@ -80,6 +80,8 @@ No location, contacts, calls, SMS or storage permission. The `full` flavor also 
 5. **The baseline profile is written by hand.** Measuring one needs a phone.
 6. **Release builds use the debug key** until `keystore.properties` exists. Those are for testing, never for a store.
 7. **Google Play** may ask about the "change system settings" and Do Not Disturb permissions. Check its policy before uploading.
+
+8. **Compatible chips.** The tags in the phone test come from another maker and give the answer of an NTAG213 with a different maker number. The app calls them "NTAG213 compatible" and never names a maker. NTAG215 and NTAG216 compatible chips are recognised by the same answer format, but that is assumed: only the 213 kind has been measured. Such chips have no signature from NXP to check.
 
 ## Libraries beyond your list
 

@@ -8,15 +8,19 @@ Use the `full` debug build. Have ready: two or three **spare** NTAG213, 215 or 2
 
 OnePlus CPH2767, Android 17, `full` **release** build of `d23b92b`, 5 tags. All 5 have the NTAG213 memory layout but come from another maker (version answer `00 53 04 02 01 00 0F 03`). No crashes.
 
-| Bug | What happens |
-|---|---|
-| B1 | "Keep a copy first" loses the copy: after the erase, the blank tag is saved over it |
-| B2 | NTAG-compatible chips from other makers show as "Unknown chip", so memory, password, counter, dumps and full copy are off |
-| B3 | A good write reports "The check failed" when the size of the content changed. Seen on tags 1, 2, 3 and 5, each time blank before the write. Tag 4's first write was not checked |
-| B4 | After a failure, "Touch it again to write it once more" only reads the tag. The Try again button works |
-| B5 | Switching NFC on or off while the app is open does not update the Scan page until you leave and come back |
-| B6 | With NFC off, the bottom bar partly covers "Turn on NFC" |
-| B7 | Raw commands: new answers land off screen |
+"Fixed in code" means the fix passes tests on a computer. None of it has run on a phone yet.
+
+| Bug | What happens | Now |
+|---|---|---|
+| B1 | "Keep a copy first" loses the copy: after the erase, the blank tag is saved over it | Fixed in code, retest on phone. The copy is an entry of its own in the Library. If it cannot be saved, the tag is left as it is |
+| B2 | NTAG-compatible chips from other makers show as "Unknown chip", so memory, password, counter, dumps and full copy are off | Fixed in code, retest on phone. Your tags should show "NTAG213 compatible" |
+| B3 | A good write reports "The check failed" when the size of the content changed. Seen on tags 1, 2, 3 and 5, each time blank before the write. Tag 4's first write was not checked | Fixed in code, retest on phone |
+| B4 | After a failure, "Touch it again to write it once more" only reads the tag. The Try again button works | Fixed in code, retest on phone. Lift the tag for two seconds before you touch again |
+| B5 | Switching NFC on or off while the app is open does not update the Scan page until you leave and come back | Fixed in code, retest on phone |
+| B6 | With NFC off, the bottom bar partly covers "Turn on NFC" | Fixed in code, retest on phone. The button now sits above the drawing |
+| B7 | Raw commands: new answers land off screen | Fixed in code, retest on phone |
+
+The app ID has changed since this test, to `dev.xkaper.tagalong`. Android sees a new app: the old one stays installed next to it, so remove it before you retest. Task tags written with the old app show up as unknown records. Backups from it still restore.
 
 ## Reading and writing
 - [x] Open the app and touch a tag. It reads, buzzes and opens the tag page. *All 5 tags. Whether the buzz feels right still needs you.*
