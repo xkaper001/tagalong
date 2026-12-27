@@ -6,52 +6,55 @@ Use the `full` debug build. Have ready: two or three **spare** NTAG213, 215 or 2
 
 ## Results, 27 December 2026
 
-OnePlus CPH2767, Android 17, `full` **release** build of `d23b92b`, 5 tags. All 5 have the NTAG213 memory layout but come from another maker (version answer `00 53 04 02 01 00 0F 03`). No crashes.
+OnePlus CPH2767, Android 17, `full` **release** build, 5 tags. All 5 have the NTAG213 memory layout but come from another maker (version answer `00 53 04 02 01 00 0F 03`). No crashes.
 
-"Fixed in code" means the fix passes tests on a computer. None of it has run on a phone yet.
+First round on `d23b92b`, second round on `923ea95` plus the fix for B8. The second round retested every bug below on the phone, and all of them are fixed.
 
 | Bug | What happens | Now |
 |---|---|---|
-| B1 | "Keep a copy first" loses the copy: after the erase, the blank tag is saved over it | Fixed in code, retest on phone. The copy is an entry of its own in the Library. If it cannot be saved, the tag is left as it is |
-| B2 | NTAG-compatible chips from other makers show as "Unknown chip", so memory, password, counter, dumps and full copy are off | Fixed in code, retest on phone. Your tags should show "NTAG213 compatible" |
-| B3 | A good write reports "The check failed" when the size of the content changed. Seen on tags 1, 2, 3 and 5, each time blank before the write. Tag 4's first write was not checked | Fixed in code, retest on phone |
-| B4 | After a failure, "Touch it again to write it once more" only reads the tag. The Try again button works | Fixed in code, retest on phone. Lift the tag for two seconds before you touch again |
-| B5 | Switching NFC on or off while the app is open does not update the Scan page until you leave and come back | Fixed in code, retest on phone |
-| B6 | With NFC off, the bottom bar partly covers "Turn on NFC" | Fixed in code, retest on phone. The button now sits above the drawing |
-| B7 | Raw commands: new answers land off screen | Fixed in code, retest on phone |
+| B1 | "Keep a copy first" loses the copy: after the erase, the blank tag is saved over it | Fixed, retested. The copy is an entry of its own in the Library, and it was restored to the tag |
+| B2 | NTAG-compatible chips from other makers show as "Unknown chip", so memory, password, counter, dumps and full copy are off | Fixed, retested on tags 1, 3 and 5. They show "NTAG213 compatible" |
+| B3 | A good write reports "The check failed" when the size of the content changed. Seen on tags 1, 2, 3 and 5, each time blank before the write. Tag 4's first write was not checked | Fixed, retested on tags 3, 4 and 5 |
+| B4 | After a failure, "Touch it again to write it once more" only reads the tag. The Try again button works | Fixed, retested on tag 5 |
+| B5 | Switching NFC on or off while the app is open does not update the Scan page until you leave and come back | Fixed, retested |
+| B6 | With NFC off, the bottom bar partly covers "Turn on NFC" | Fixed, retested. The button now sits above the drawing |
+| B7 | Raw commands: new answers land off screen | Fixed, retested on tag 3 |
+| B8 | After a wrong password, the corrected one is never used, so removing a password keeps failing until you start over | Found in the second round. Fixed, retested on tag 5 |
 
-The app ID has changed since this test, to `dev.xkaper.tagalong`. Android sees a new app: the old one stays installed next to it, so remove it before you retest. Task tags written with the old app show up as unknown records. Backups from it still restore.
+The app ID changed between the rounds, to `dev.xkaper.tagalong`. Android sees a new app, so remove the old one: with both installed, touching a tag can bring up a list of apps. Task tags written with the old app show up as unknown records. Backups from it should still restore; a test covers the old format, but no old file was restored on the phone.
+
+After "Force stop" in Android settings, a task tag does not open the app until you open it once yourself. Android does this to every app.
 
 ## Reading and writing
 - [x] Open the app and touch a tag. It reads, buzzes and opens the tag page. *All 5 tags. Whether the buzz feels right still needs you.*
 - [ ] Pull a tag away early while reading. The app says nothing changed.
-- [!] Write a link, a Wi-Fi network and a contact on one tag. It says Written only after reading back. *B3. All three do not fit on an NTAG213 and were refused correctly. Link and Wi-Fi arrived on the tag, but the app said the check failed.*
+- [~] Write a link, a Wi-Fi network and a contact on one tag. It says Written only after reading back. *Single records pass since B3 was fixed. All three do not fit on an NTAG213 and were refused correctly. Link and Wi-Fi arrived on the tag in the first round; not repeated.*
 - [ ] Touch that tag with another phone, without the app. The link opens.
-- [~] Pull a tag away while writing. The app says it may be partly written and offers to finish. Finish it. *The message and finishing work. After finishing, B3 showed a false failure.*
+- [x] Pull a tag away while writing. The app says it may be partly written and offers to finish. Finish it.
 - [~] Close the app and touch a tag written with it. Tagalong opens or is offered. *Opens with the app in the background, tested with a task tag. A fully closed app is not tested.*
-- [~] Switch NFC off. The Scan page says so and leads to the setting. *Correct after returning to the app. B5 and B6. The button itself is not tested.*
+- [~] Switch NFC off. The Scan page says so and leads to the setting. *The page changes at once. The button itself is not tested.*
 
 ## Library
 - [ ] Save a tag, make a group, search for it, restart the phone. All of it is still there.
 - [~] Make a backup with a password, delete a tag, restore. *Restored after a reinstall. A wrong password is refused. History is not in a backup, by design.*
 
 ## Tools
-- [!] Copy one tag to another. Compare the two. *B3: the copy arrived, but was reported as failed and not counted. Compare is not tested.*
-- [!] Write many from a CSV file. Close the app halfway and go on. *B3: row 1 was on the tag, but the batch stayed at 0 written. The batch does survive a restart.*
-- [~] Real chip check on a genuine NXP tag. On a cheap clone it may say it does not match. *No genuine NXP tag at hand. These tags get "Nothing to check", because of B2.*
-- [!] Switch the tap counter on, touch a few times, read it. *Blocked by B2.*
-- [!] Save a dump, erase the tag, restore the dump. *Dumps are blocked by B2. Erase works, but B1 loses the copy.*
+- [ ] Copy one tag to another. Compare the two. *Failed in the first round because of B3. Not repeated.*
+- [ ] Write many from a CSV file. Close the app halfway and go on. *Failed in the first round because of B3. Not repeated. The batch does survive a restart.*
+- [~] Real chip check on a genuine NXP tag. On a cheap clone it may say it does not match. *No genuine NXP tag at hand. The signature these tags return is all zeros. The check itself was not repeated.*
+- [x] Switch the tap counter on, touch a few times, read it.
+- [x] Save a dump, erase the tag, restore the dump. *With the copy that erasing keeps.*
 - [ ] Scan a QR code, make one.
 - [x] Find my antenna.
 - [ ] Transit card, if you have a Japanese one.
 
 ## Protection, spare tags only
-- [!] Set a password, try to write from another app, then remove the password. *Blocked by B2.*
-- [!] Set a password and pull the tag away halfway. The tag must still be usable with either no password or the new one. *Blocked by B2.*
+- [~] Set a password, try to write from another app, then remove the password. *Setting and removing work, a wrong password is refused. Writing without the password is not tested.*
+- [~] Set a password and pull the tag away halfway. The tag must still be usable with either no password or the new one. *The tag left before the first write, and stayed usable. A cut in the middle of the change is not tested.*
 - [ ] ⚠ Limit wrong tries.
 - [ ] ⚠ Lock for good, with press and hold. Then try writing.
 - [ ] Sector keys with a MIFARE Classic card you own, if your phone supports them.
-- [~] Raw command `60`, byte editing, serial and counter in a link. *Raw commands work, see B7. Byte editing and links are blocked by B2.*
+- [~] Raw command `60`, byte editing, serial and counter in a link. *Raw commands work. Byte editing and links are not tested.*
 
 ## Tasks
 - [~] Build a task, write it, touch it. Your own task runs; the same task from another phone's Tagalong asks first and shows its steps. *Your own task runs (torch). A task from another phone is not tested.*
