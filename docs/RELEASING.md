@@ -9,7 +9,7 @@
    ```
 
 3. `.github/workflows/release.yml` runs all tests and stops when the tag and the version differ. Then:
-   - the `play` bundle goes to **internal testing** on Google Play
+   - the `play` bundle goes to **Alpha**, the closed testing track on Google Play. Google reviews it before testers get it
    - the `full` APK becomes a **pre-release** on GitHub, with its checksum and the list of commits
 4. Try it on a phone.
 5. If it is good, open Actions, Promote, Run workflow, and enter the version. That moves the same build to production on Google Play and marks the GitHub release as the latest. Start with 20% and run it again with 50 or 100. The first release to production ever has to be 100. **Only check, change nothing** asks Google whether it would accept the change.
@@ -19,8 +19,8 @@ To test the building and signing without releasing anything, start the Release w
 ## Channels
 | Channel | For |
 |---|---|
-| Internal testing | Every version first. Up to 100 people |
-| Closed testing (Alpha) | Holds 1.0.1, sent for review on 27 December 2026. Not used after that |
+| Closed testing (Alpha) | Every version first, for the testers chosen in Play Console |
+| Internal testing | Not used. It still holds 1.0.1 |
 | Open testing | Not used. For a public beta, should there be one |
 | Production | Everyone on Google Play, through Promote |
 | GitHub Releases | Everyone else |

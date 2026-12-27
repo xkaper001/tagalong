@@ -1,4 +1,4 @@
-"""Moves a version from internal testing to production on Google Play. Used by .github/workflows/promote.yml.
+"""Moves a version from the Alpha track to production on Google Play. Used by .github/workflows/promote.yml.
 
     promote.py 1.1.0 20 [--dry-run]
 
@@ -27,9 +27,9 @@ def plan(tracks, code, percent):
     releases = {t["track"]: t.get("releases", []) for t in tracks}
     has = lambda r: str(code) in r.get("versionCodes", [])
     newest = lambda r: max(map(int, r.get("versionCodes", ["0"])))
-    tested = [r for name in ("internal", "qa") for r in releases.get(name, []) if has(r) and r["status"] == "completed"]
+    tested = [r for r in releases.get("alpha", []) if has(r) and r["status"] == "completed"]
     if not tested:
-        raise Refused(f"{code} is not live on internal testing")
+        raise Refused(f"{code} is not live on the Alpha track")
     production = [r for r in releases.get("production", []) if r["status"] != "draft"]
     if any(newest(r) > code for r in production):
         raise Refused("production already has a newer version")

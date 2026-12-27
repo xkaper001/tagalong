@@ -1,6 +1,6 @@
 name: Release
 
-# A tag such as v1.0.1 tests and signs that version. The play version goes to internal testing on Google Play,
+# A tag such as v1.0.1 tests and signs that version. The play version goes to the Alpha track on Google Play,
 # the full version becomes a pre-release on GitHub. promote.yml brings both to everyone.
 # Started by hand on a branch, it only tests and builds, and publishes nothing.
 on:
@@ -101,14 +101,14 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: tagalong, path: app/build/outputs }
-      - name: Upload to internal testing
+      - name: Upload to Alpha
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: dev.xkaper.tagalong
           releaseFiles: ${{ env.BUNDLE }}
           mappingFile: app/build/outputs/mapping/playRelease/mapping.txt
-          tracks: internal
+          tracks: alpha
           # Google only takes drafts until the app is published for the first time. After that, set PLAY_STATUS to completed.
           status: ${{ vars.PLAY_STATUS || 'draft' }}
 

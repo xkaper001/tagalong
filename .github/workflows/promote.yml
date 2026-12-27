@@ -1,6 +1,6 @@
 name: Promote
 
-# Brings a version that is on internal testing to everyone: the same build moves to production on Google Play,
+# Brings a version that is on the Alpha track to everyone: the same build moves to production on Google Play,
 # and its GitHub release stops being a pre-release. Run it again with a higher share to widen the rollout.
 on:
   workflow_dispatch:

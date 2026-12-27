@@ -6,8 +6,8 @@ def release(code, status="completed", **more):
     return {"name": str(code), "versionCodes": [str(code)], "status": status, **more}
 
 
-def tracks(internal, production=()):
-    return [{"track": "internal", "releases": internal}, {"track": "production", "releases": list(production)}]
+def tracks(alpha, production=()):
+    return [{"track": "alpha", "releases": alpha}, {"track": "production", "releases": list(production)}]
 
 
 class PromoteTest(unittest.TestCase):
