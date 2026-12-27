@@ -6,9 +6,9 @@ Use the `full` debug build. Have ready: two or three **spare** NTAG213, 215 or 2
 
 ## Results, 27 December 2026
 
-OnePlus CPH2767, Android 17, `full` **release** build, 5 tags. All 5 have the NTAG213 memory layout but come from another maker (version answer `00 53 04 02 01 00 0F 03`). No crashes.
+OnePlus CPH2767, Android 17, `full` **release** build, 5 tags. All 5 have the NTAG213 memory layout but come from another maker (version answer `00 53 04 02 01 00 0F 03`). One crash, B9.
 
-First round on `d23b92b`, second round on `923ea95` plus the fix for B8. The second round retested every bug below on the phone, and all of them are fixed.
+First round on `d23b92b`, second round on `923ea95` plus the fixes for B8 and B9. The second round retested B1 to B8 on the phone, and all of them are fixed.
 
 | Bug | What happens | Now |
 |---|---|---|
@@ -20,6 +20,7 @@ First round on `d23b92b`, second round on `923ea95` plus the fix for B8. The sec
 | B6 | With NFC off, the bottom bar partly covers "Turn on NFC" | Fixed, retested. The button now sits above the drawing |
 | B7 | Raw commands: new answers land off screen | Fixed, retested on tag 3 |
 | B8 | After a wrong password, the corrected one is never used, so removing a password keeps failing until you start over | Found in the second round. Fixed, retested on tag 5 |
+| B9 | Crash on opening: the app is opened by a tag that has already left, for example after choosing it from the list of apps | Found in the second round, by its crash report. Fixed in code. A quick brush now says "It slipped away", but the exact crash was not recreated |
 
 The app ID changed between the rounds, to `dev.xkaper.tagalong`. Android sees a new app, so remove the old one: with both installed, touching a tag can bring up a list of apps. Task tags written with the old app show up as unknown records. Backups from it should still restore; a test covers the old format, but no old file was restored on the phone.
 
