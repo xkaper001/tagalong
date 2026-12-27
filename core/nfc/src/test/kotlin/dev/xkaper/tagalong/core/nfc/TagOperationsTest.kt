@@ -225,6 +225,63 @@ class TagOperationsTest {
         assertEquals("01020304", tag.memory.copyOfRange(240, 244).toHex())
     }
 
+    private fun android(tag: FakeTag, look: FakeLook = FakeLook.Unnamed) = TagOperations(FakeTagSession(tag, look = look), now = { 1L })
+    private fun words(n: Int) = listOf(TextRecord.encode("w".repeat(n)))
+
+    @Test fun `the fake reads through Android like the phone did`() = runTest {
+        val tag = FakeTag(ChipModel.Ntag213, uid)
+        val blank = FakeTagSession(tag, look = FakeLook.Unnamed).ndef!!
+        blank.write(NdefCodec.encode(text)); assertNull("nothing after a blank tag", blank.read())
+        val full = FakeTagSession(tag, look = FakeLook.Unnamed).ndef!!
+        assertEquals("the next touch is right", text, NdefCodec.parse(full.read()!!))
+        full.write(NdefCodec.encode(words(60))); assertTrue("cut", runCatching { full.read() }.exceptionOrNull() is NdefFormatException)
+    }
+
+    @Test fun `a write that changes the size is checked on a tag without a page map`() = runTest {
+        for (chip in listOf(ChipModel.Ntag213, ChipModel.Ntag215)) {
+            val tag = FakeTag(chip, uid)
+            for (records in listOf(words(5), words(100), words(20), words(20), text, emptyList(), text)) {
+                val o = android(tag)
+                assertEquals(ChipModel.Unknown, o.identify())
+                assertTrue(o.write(records).checked)
+                assertEquals("the same touch reads the new content", records, o.read().records)
+                assertEquals(records, android(tag).read().records)
+            }
+        }
+        val long = FakeTag(ChipModel.Ntag215, uid)
+        assertTrue(android(long).write(words(300)).checked); assertEquals(words(300), android(long).read().records)
+    }
+
+    @Test fun `other tag types are written but only checked when that is certain`() = runTest {
+        val tag = FakeTag(ChipModel.Ntag213, uid)
+        for (records in listOf(words(5), words(100))) {
+            val o = android(tag, FakeLook.OtherType)
+            assertFalse(o.write(records).checked)
+            assertEquals("never the old content", records, o.read().records)
+            assertEquals(records, android(tag, FakeLook.OtherType).read().records)
+        }
+        assertTrue("same size", android(tag, FakeLook.OtherType).write(listOf(TextRecord.encode("v".repeat(100)))).checked)
+        android(tag, FakeLook.OtherType).erase()
+        assertTrue(android(tag, FakeLook.OtherType).read().blank)
+    }
+
+    @Test fun `a real mismatch still fails`() = runTest {
+        for (look in FakeLook.entries) {
+            val tag = FakeTag(ChipModel.Ntag213, uid)
+            android(tag, look).write(words(50))
+            tag.corruptsWrites = true
+            assertEquals(look.name, Problem.CheckFailed, problem { android(tag, look).write(listOf(TextRecord.encode("v".repeat(50)))) })
+            if (look != FakeLook.OtherType) assertEquals(look.name, Problem.CheckFailed, problem { android(tag, look).write(words(90)) })
+        }
+    }
+
+    @Test fun `reserved bytes inside a message leave it unchecked`() = runTest {
+        val tag = FakeTag(ChipModel.Ntag213, uid)
+        "02033204040300FE".hexToBytesOrNull()!!.copyInto(tag.memory, 16) // 4 bytes from byte 50 on.
+        assertFalse(android(tag).write(words(60)).checked)
+        assertTrue(android(tag).write(words(10)).checked)
+    }
+
     @Test fun `workbench tells a lost read from a lost write`() = runTest {
         val bench = TagWorkbench(CoroutineScope(StandardTestDispatcher(testScheduler)), now = { 1 })
         val read = TagJob(JobKind.Read) { o, _ -> o.read() }

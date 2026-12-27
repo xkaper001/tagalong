@@ -189,6 +189,29 @@ object Tlv {
         return null
     }
 
+    /**
+     * True when a lock or memory control block in [prefix] keeps bytes for the chip between [from] and [until], counted from page 0.
+     * A message may then jump over them, and this parser does not. Layout from the NFC Forum Type 2 Tag specification:
+     * the first byte holds a page (high half) and a byte in it (low half), the second a size,
+     * and the low half of the third the bytes per page as a power of two.
+     */
+    fun hasReserved(prefix: ByteArray, from: Int, until: Int): Boolean {
+        var p = 0
+        while (p < prefix.size) {
+            val tag = prefix[p].u()
+            if (tag == NULL) { p++; continue }
+            val length = prefix.getOrNull(p + 1)?.u() ?: return false
+            if ((tag == LOCK_CONTROL || tag == MEMORY_CONTROL) && length == 3 && p + 4 < prefix.size) {
+                val position = prefix[p + 2].u()
+                val size = prefix[p + 3].u().let { if (it == 0) 256 else it }.let { if (tag == LOCK_CONTROL) (it + 7) / 8 else it }
+                val start = (position shr 4) * (1 shl (prefix[p + 4].u() and 0x0F)) + (position and 0x0F)
+                if (start < until && start + size > from) return true
+            }
+            p += 2 + length
+        }
+        return false
+    }
+
     /** Only lock and memory control blocks are worth keeping in front of a new message. */
     fun keepablePrefix(memory: ByteArray): ByteArray {
         val prefix = try { find(memory)?.prefix } catch (_: NdefFormatException) { null } ?: return ByteArray(0)

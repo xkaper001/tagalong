@@ -34,6 +34,14 @@ interface NdefAccess {
     val canLock: Boolean
     /** False when the tag has to be formatted before it can hold records. */
     val formatted: Boolean
+    /** Bytes of the message that was on the tag when the phone found it. Null when there was none. */
+    val foundSize: Int?
+
+    /**
+     * Android goes on reading [foundSize] bytes for as long as it holds the tag. So after a write that changed the size
+     * this gives nothing, a cut message or an old one, and reconnecting does not help.
+     * Throws [dev.xkaper.tagalong.core.ndef.NdefFormatException] when the bytes are not a message.
+     */
     suspend fun read(): ByteArray?
     suspend fun write(message: ByteArray)
     suspend fun lock()

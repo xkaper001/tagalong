@@ -1,6 +1,8 @@
 package dev.xkaper.tagalong.core.nfc
 
 import dev.xkaper.tagalong.core.chips.*
+import dev.xkaper.tagalong.core.ndef.NdefCodec
+import dev.xkaper.tagalong.core.ndef.Tlv
 import dev.xkaper.tagalong.core.ndef.u
 import kotlinx.coroutines.delay
 
@@ -14,6 +16,8 @@ class FakeTag(val chip: ChipModel, val uid: ByteArray, content: ByteArray? = nul
     val memory = ByteArray(layout.totalBytes)
     var counter = 0
     var failedTries = 0
+    /** Flips a byte in everything written to user memory, like a worn out chip. */
+    var corruptsWrites = false
     private var countedThisTap = false
     private var loggedIn = false
     private var configLockActive = false
@@ -104,7 +108,7 @@ class FakeTag(val chip: ChipModel, val uid: ByteArray, content: ByteArray? = nul
             2 -> for (i in 2..3) memory[at + i] = (memory[at + i].u() or data[i].u()).toByte()
             3 -> for (i in 0..3) memory[at + i] = (memory[at + i].u() or data[i].u()).toByte()
             layout.dynamicLockPage -> for (i in 0..2) memory[at + i] = (memory[at + i].u() or data[i].u()).toByte()
-            else -> data.copyInto(memory, at)
+            else -> { data.copyInto(memory, at); if (corruptsWrites && page in 4..layout.lastUserPage) memory[at + 3]++ }
         }
         return ACK
     }
@@ -133,25 +137,70 @@ class FakeTag(val chip: ChipModel, val uid: ByteArray, content: ByteArray? = nul
     private companion object { val ACK = byteArrayOf(0x0A) }
 }
 
+/** How much of a simulated tag shows. The last two leave only Android's own record access, with its flaw. */
+enum class FakeLook {
+    /** The chip says what it is, so the app uses its page map. */
+    Named,
+    /** A Type 2 tag that does not answer the version question. Plain reading still works. */
+    Unnamed,
+    /** A tag of another type, which knows none of the page commands. */
+    OtherType,
+}
+
+/**
+ * Android's record access as seen on a phone: every read asks for as many bytes as the message had when the tag was found.
+ * After a write that changed the size it returns nothing, a cut message or the new one with old bytes behind it.
+ */
+private class FakeNdef(private val tag: FakeTag, private val step: suspend () -> Unit) : NdefAccess {
+    private val layout = tag.chip.layout!!
+    private val user get() = tag.memory.copyOfRange(16, (layout.lastUserPage + 1) * 4)
+    override val maxSize = layout.userBytes
+    override val writable = true
+    override val canLock = false
+    override val formatted = tag.memory[12].u() == 0xE1
+    override val foundSize = Tlv.find(user)?.message?.size?.takeIf { it > 0 }
+
+    override suspend fun read(): ByteArray? {
+        step()
+        val start = Tlv.find(user)?.messageOffset ?: return null
+        val bytes = user.copyOfRange(start, minOf(start + (foundSize ?: return null), user.size))
+        NdefCodec.parse(bytes)
+        return bytes
+    }
+
+    override suspend fun write(message: ByteArray) {
+        step()
+        Tlv.wrap(message, Tlv.keepablePrefix(user)).also { if (tag.corruptsWrites) it[it.size - 2]++ }.copyInto(tag.memory, 16)
+    }
+
+    override suspend fun lock() = throw TagProblemException(Problem.Unsupported)
+}
+
 /** One simulated touch. [loseAfter] pulls the tag away after that many commands. */
 class FakeTagSession(
     private val tag: FakeTag, private val loseAfter: Int = Int.MAX_VALUE, private val delayMs: Long = 0,
-    override val maxTransceive: Int = 253,
+    override val maxTransceive: Int = 253, private val look: FakeLook = FakeLook.Named,
 ) : TagSession {
     private var commands = 0
     private var asleep = false
 
     init { tag.powerUp() }
 
-    override val identity = TagIdentity(tag.uid, setOf(Tech.NfcA, Tech.Ndef), byteArrayOf(0x44, 0), 0)
-    override val ndef: NdefAccess? = null
+    override val identity = if (look == FakeLook.OtherType) TagIdentity(tag.uid, setOf(Tech.NfcA, Tech.IsoDep, Tech.Ndef), byteArrayOf(0x44, 3), 0x20)
+    else TagIdentity(tag.uid, setOf(Tech.NfcA, Tech.Ndef), byteArrayOf(0x44, 0), 0)
+    override val ndef: NdefAccess? = if (look == FakeLook.Named) null else FakeNdef(tag, ::step)
     override val classic: ClassicAccess? = null
 
     override suspend fun transceive(command: ByteArray): ByteArray {
+        step()
+        if (asleep) throw TagLostException() // A real chip stays silent until it is selected again.
+        val known = when (look) { FakeLook.Named -> true; FakeLook.Unnamed -> command.firstOrNull()?.u() in setOf(0x30, 0xA2); FakeLook.OtherType -> false }
+        return tag.answer(command).takeIf { known } ?: run { asleep = true; throw TagRefusedException() }
+    }
+
+    private suspend fun step() {
         if (delayMs > 0) delay(delayMs)
         if (++commands > loseAfter) throw TagLostException()
-        if (asleep) throw TagLostException() // A real chip stays silent until it is selected again.
-        return tag.answer(command) ?: run { asleep = true; throw TagRefusedException() }
     }
 
     override suspend fun reconnect() {

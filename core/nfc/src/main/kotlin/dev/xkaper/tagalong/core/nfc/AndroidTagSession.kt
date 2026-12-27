@@ -16,6 +16,7 @@ import android.nfc.tech.TagTechnology
 import dev.xkaper.tagalong.core.chips.TagIdentity
 import dev.xkaper.tagalong.core.chips.Tech
 import dev.xkaper.tagalong.core.chips.UltralightKind
+import dev.xkaper.tagalong.core.ndef.NdefFormatException
 import dev.xkaper.tagalong.core.ndef.u
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -125,7 +126,11 @@ class AndroidTagSession(private val tag: Tag, private val io: CoroutineDispatche
         override val writable = ndef?.isWritable ?: true
         override val canLock = ndef?.canMakeReadOnly() ?: false
 
-        override suspend fun read(): ByteArray? = onTag { ndef?.let { use(it); it.ndefMessage?.toByteArray() } }
+        override val foundSize = ndef?.cachedNdefMessage?.byteArrayLength
+
+        override suspend fun read(): ByteArray? = onTag {
+            try { ndef?.let { use(it); it.ndefMessage?.toByteArray() } } catch (_: android.nfc.FormatException) { throw NdefFormatException("Android could not read the message") }
+        }
 
         override suspend fun write(message: ByteArray) = onTag {
             val platform = NdefMessage(message)

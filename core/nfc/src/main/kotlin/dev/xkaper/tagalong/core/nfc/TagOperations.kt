@@ -22,6 +22,9 @@ enum class Problem {
 
 class TagProblemException(val problem: Problem, val detail: Int = 0) : Exception(problem.name)
 
+/** What a write came to. [checked] is false when the tag took the content but could not be read back reliably. */
+class Written(val bytes: Int, val checked: Boolean)
+
 /** What to write, with the known password of this tag if there is one. */
 class WriteOptions(val check: Boolean = true, val lockAfter: Boolean = false, val password: ByteArray? = null)
 
@@ -37,6 +40,9 @@ class TagOperations(
     /** True as soon as any byte on the tag may have changed. Decides which "it moved" message is honest. */
     var changedSomething = false
         private set
+
+    /** What went on the tag through Android's own record access. From then on that access may read old content. */
+    private var sentThroughAndroid: List<NdefRecord>? = null
 
     // ---- Identify and read ----
 
@@ -132,14 +138,52 @@ class TagOperations(
     private suspend fun readWithAndroid(chip: ChipModel): TagSnapshot {
         val access = session.ndef
         var broken = false
-        val records = try { access?.takeIf { it.formatted }?.read()?.let(NdefCodec::parse).orEmpty() } catch (_: NdefFormatException) { broken = true; emptyList() }
+        val sent = sentThroughAndroid
+        val raw = if (sent != null) readRaw() else null
+        val records = try {
+            when {
+                raw != null -> raw.records()
+                // Not readable for sure any more. The write went through, so what was sent is the best answer.
+                sent != null -> sent
+                else -> access?.takeIf { it.formatted }?.read()?.let(NdefCodec::parse).orEmpty()
+            }
+        } catch (_: NdefFormatException) { broken = true; emptyList() }
         val used = records.sumOf { it.encodedSize }
         progress(TagProgress.ReadingRecord(chip, records.size, records.size, 1f))
         return TagSnapshot(
-            session.identity.uid, chip, records, used, access?.maxSize?.takeIf { it > 0 },
+            session.identity.uid, chip, records, used, access?.maxSize?.takeIf { it > 0 } ?: raw?.memory?.size,
             when { access == null -> Access.Unknown; access.writable -> Access.Open; else -> Access.ReadOnly },
             unreadableContent = broken, readAt = now(),
         )
+    }
+
+    /** User memory of a Type 2 tag without a page map, as far as it was needed. */
+    private class RawContent(val memory: ByteArray, private val found: Tlv.Found?) {
+        fun records(): List<NdefRecord> = (found ?: Tlv.find(memory))?.let { NdefCodec.parse(it.message) }.orEmpty()
+    }
+
+    /**
+     * Reads the message of a Type 2 tag with the plain READ command, which every such tag has to know, so nothing Android
+     * remembers gets in the way. Null when this tag is of another type or cannot be read for sure in this way.
+     */
+    private suspend fun readRaw(): RawContent? {
+        val id = session.identity
+        if (Tech.NfcA !in id.techs || id.sak != 0 || Tech.IsoDep in id.techs || Tech.MifareClassic in id.techs) return null
+        suspend fun four(page: Int) = ask(NtagCommands.read(page))?.takeIf { it.size == 16 }
+        // Page 3 says how much room there is, in units of 8 bytes (NFC Forum Type 2 Tag).
+        val container = four(3) ?: return null
+        if (container[0].u() != CC_MAGIC) return null
+        val size = container[2].u() * 8
+        var memory = ByteArray(0)
+        while (memory.size < size) {
+            val page = 4 + memory.size / 4
+            // Pages past FF need another command, which differs by chip.
+            if (page > 0xFC) return null
+            memory = (memory + (four(page) ?: return null)).let { if (it.size > size) it.copyOf(size) else it }
+            val found = try { Tlv.find(memory) } catch (_: NdefFormatException) { null } ?: continue
+            return if (Tlv.hasReserved(found.prefix, 16 + found.messageOffset, 16 + found.messageOffset + found.message.size)) null else RawContent(memory, found)
+        }
+        return RawContent(memory, null)
     }
 
     /** Reads the sectors the user has keys for. Others stay marked as unread. */
@@ -168,8 +212,8 @@ class TagOperations(
 
     // ---- Write ----
 
-    /** Writes a message. Returns the bytes used on the tag. */
-    suspend fun write(records: List<NdefRecord>, options: WriteOptions = WriteOptions()): Int {
+    /** Writes a message. */
+    suspend fun write(records: List<NdefRecord>, options: WriteOptions = WriteOptions()): Written {
         val chip = identify()
         val message = NdefCodec.encode(records)
         val layout = chip.layout ?: return writeWithAndroid(records, message, options)
@@ -183,10 +227,10 @@ class TagOperations(
             if (!readBack(layout.firstUserPage, image.size).contentEquals(image)) throw TagProblemException(Problem.CheckFailed)
         }
         if (options.lockAfter) lockPages(layout)
-        return if (records.isEmpty()) 0 else image.size
+        return Written(if (records.isEmpty()) 0 else image.size, options.check)
     }
 
-    private suspend fun writeWithAndroid(records: List<NdefRecord>, message: ByteArray, options: WriteOptions): Int {
+    private suspend fun writeWithAndroid(records: List<NdefRecord>, message: ByteArray, options: WriteOptions): Written {
         val access = session.ndef ?: throw TagProblemException(Problem.Unsupported)
         if (access.formatted) {
             if (!access.writable) throw TagProblemException(Problem.Locked)
@@ -195,13 +239,26 @@ class TagOperations(
         changedSomething = true
         progress(TagProgress.Writing(0.5f))
         access.write(message)
-        if (options.check) {
-            progress(TagProgress.Checking)
-            val back = try { access.read()?.let(NdefCodec::parse) } catch (_: NdefFormatException) { null }
-            if (back.orEmpty() != records) throw TagProblemException(Problem.CheckFailed)
-        }
+        sentThroughAndroid = records
+        val checked = options.check && checkWithAndroid(access, records, message)
         if (options.lockAfter) { if (!access.canLock) throw TagProblemException(Problem.Unsupported); access.lock() }
-        return message.size
+        return Written(message.size, checked)
+    }
+
+    /** True when the tag holds [records] for sure, false when it cannot be told. Throws only when it holds something else for sure. */
+    private suspend fun checkWithAndroid(access: NdefAccess, records: List<NdefRecord>, message: ByteArray): Boolean {
+        progress(TagProgress.Checking)
+        readRaw()?.let { raw ->
+            val back = try { raw.records() } catch (_: NdefFormatException) { null }
+            if (back != records) throw TagProblemException(Problem.CheckFailed)
+            return true
+        }
+        var answered = true
+        val back = try { access.read()?.let(NdefCodec::parse).also { answered = it != null } } catch (_: NdefFormatException) { null } catch (_: TagRefusedException) { session.reconnect(); answered = false; null }
+        if (answered && back == records) return true
+        // Android read the right number of bytes only when the size stayed the same.
+        if (answered && access.foundSize == message.size) throw TagProblemException(Problem.CheckFailed)
+        return false
     }
 
     private class Head(val prefix: ByteArray, val config: ChipConfig?)
@@ -287,7 +344,7 @@ class TagOperations(
 
     // ---- Erase, format, wipe ----
 
-    suspend fun erase(password: ByteArray? = null) { write(emptyList(), WriteOptions(password = password)) }
+    suspend fun erase(password: ByteArray? = null): Written = write(emptyList(), WriteOptions(password = password))
 
     /** Sets every user page to 00, then leaves an empty message so the tag stays usable. */
     suspend fun wipe(password: ByteArray? = null) {

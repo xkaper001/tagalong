@@ -90,9 +90,9 @@ class BuilderViewModel @Inject constructor(private val library: Library, private
         viewModelScope.launch { library.saveTask(t); saved.value = true }
         bench.start(TagJob(JobKind.Write, writes = true, recordCount = 1) { ops, session ->
             val password = desk.passwordFor(session.identity.uid)
-            val bytes = ops.write(records, WriteOptions(password = password))
+            val done = ops.write(records, WriteOptions(password = password))
             desk.note(HistoryAction.Write, ops, session.identity.uid, password)
-            WriteReport(1, bytes, checked = true, locked = false)
+            WriteReport(1, done.bytes, done.checked, locked = false)
         })
     }
 }

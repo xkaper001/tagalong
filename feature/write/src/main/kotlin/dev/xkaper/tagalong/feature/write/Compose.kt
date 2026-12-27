@@ -80,9 +80,9 @@ class ComposeViewModel @Inject constructor(private val desk: ScanDesk, private v
         bench.start(TagJob(JobKind.Write, writes = true, recordCount = records.size) { ops, session ->
             val uid = session.identity.uid
             val password = desk.passwordFor(uid)
-            val bytes = ops.write(records, WriteOptions(b.check, b.lock, password))
+            val done = ops.write(records, WriteOptions(b.check, b.lock, password))
             desk.note(HistoryAction.Write, ops, uid, password)
-            WriteReport(records.size, bytes, b.check, b.lock)
+            WriteReport(records.size, done.bytes, done.checked, b.lock)
         })
     }
 }

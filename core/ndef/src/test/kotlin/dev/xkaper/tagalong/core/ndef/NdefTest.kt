@@ -136,6 +136,14 @@ class NdefTest {
         assertEquals("", Tlv.keepablePrefix("0300FE".hexToBytesOrNull()!!).toHex())
     }
 
+    @Test fun `reserved bytes are found only where they are`() {
+        val factory = "0103A00C34".hexToBytesOrNull()!! // Page A of 16 bytes: byte 160, right behind the user memory of an NTAG213.
+        assertFalse(Tlv.hasReserved(factory, 16, 160)); assertTrue(Tlv.hasReserved(factory, 16, 161))
+        val memory = "000203620404".hexToBytesOrNull()!! // 4 bytes from byte 98 on.
+        assertTrue(Tlv.hasReserved(memory, 16, 100)); assertFalse(Tlv.hasReserved(memory, 16, 98)); assertFalse(Tlv.hasReserved(memory, 102, 200))
+        assertFalse(Tlv.hasReserved(ByteArray(0), 0, 999)); assertFalse(Tlv.hasReserved("01".hexToBytesOrNull()!!, 0, 999))
+    }
+
     @Test fun `problems are found`() {
         assertEquals(setOf(Url), RecordCodec.problems(Draft.of(RecordType.Webhook, Url to "http://a.example", Method to "POST")))
         assertEquals(setOf(Password), RecordCodec.problems(Draft.of(RecordType.Wifi, Network to "a", Password to "short", Security to "WPA2")))
