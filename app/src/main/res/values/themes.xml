@@ -5,8 +5,15 @@
     <style name="Theme.Tagalong" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
     </style>
-    <!-- For the activity that takes a tag and shows nothing. -->
-    <style name="Theme.Tagalong.Tap" parent="android:Theme.Translucent.NoTitleBar">
+    <!-- For the activity that takes a tag and shows nothing. Not Theme.Translucent: with that one Android paints the bars black. -->
+    <style name="Theme.Tagalong.Tap" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowAnimationStyle">@null</item>
     </style>
 </resources>

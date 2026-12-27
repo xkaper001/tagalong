@@ -1,5 +1,8 @@
 package dev.xkaper.tagalong.app
 
+import android.view.WindowManager
+import android.graphics.drawable.ColorDrawable
+import android.graphics.Color
 import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
@@ -85,6 +88,14 @@ class TapTest {
         service.get().onStartCommand(Intent().setAction(TaskNotices.STOP), 0, 2)
         until { shadowOf(service.get()).isStoppedBySelf }
         assertEquals(false, a.runs.current.value?.running); assertNull(shadowOf(manager).getNotification(TaskNotices.ID))
+    }
+
+    /** Without this flag Android paints the status bar black, and that strip flashes when the activity closes. */
+    @Test fun `the tap itself shows nothing`() {
+        val window = touch(quiet.copy(id = "unseen")).window
+        assertTrue(window.attributes.flags and WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS != 0)
+        assertEquals(Color.TRANSPARENT, (window.decorView.background as? ColorDrawable)?.color ?: Color.TRANSPARENT)
+        assertEquals(0, window.attributes.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND)
     }
 
     @Test fun `a tag that stays on the phone runs once, and another touch runs again`() {

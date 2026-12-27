@@ -53,6 +53,8 @@ class TapActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Otherwise Android may tint the navigation bar to keep its buttons readable.
+        if (Build.VERSION.SDK_INT >= 29) { window.isNavigationBarContrastEnforced = false; window.isStatusBarContrastEnforced = false }
         // Android brought this back after it was gone. That tag has left long ago.
         if (savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return finish()
         lifecycleScope.launch { if (!take(intent)) startActivity(Intent(intent).setClass(this@TapActivity, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish() }
