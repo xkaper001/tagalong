@@ -10,7 +10,7 @@ rootProject.name = "Tagalong"
 
 include(":app")
 include(":core:ndef", ":core:chips", ":core:tasks")
-include(":core:nfc", ":core:data", ":core:designsystem", ":core:system", ":core:privileged")
+include(":core:nfc", ":core:data", ":core:designsystem", ":core:system", ":core:privileged", ":core:analytics")
 include(
     ":feature:scan", ":feature:tag", ":feature:write", ":feature:tasks",
     ":feature:library", ":feature:tools", ":feature:card", ":feature:settings",

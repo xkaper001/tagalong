@@ -11,6 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.xkaper.tagalong.core.analytics.Analytics
 import dev.xkaper.tagalong.core.data.ScanDesk
 import dev.xkaper.tagalong.core.data.SettingsStore
 import dev.xkaper.tagalong.core.data.ThemeMode
@@ -25,10 +26,22 @@ import dev.xkaper.tagalong.feature.scan.TagFeedback
 import dev.xkaper.tagalong.feature.tag.RecordOpener
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltAndroidApp
-class TagalongApp : Application()
+class TagalongApp : Application() {
+    @Inject lateinit var analytics: Analytics
+    @Inject lateinit var bench: TagWorkbench
+
+    override fun onCreate() {
+        super.onCreate()
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { reportTagJobs(bench, analytics) }
+    }
+}
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -38,6 +51,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var launcher: Launcher
     @Inject lateinit var opener: RecordOpener
+    @Inject lateinit var analytics: Analytics
 
     private val haptics by lazy { Haptics.of(this) }
 
@@ -54,7 +68,7 @@ class MainActivity : ComponentActivity() {
             val dark = when (now.theme) { ThemeMode.Light -> false; ThemeMode.Dark -> true; ThemeMode.Phone -> isSystemInDarkTheme() }
             TagalongTheme(Palette.entries.firstOrNull { it.name == now.palette } ?: Palette.Fern, dark) {
                 CompositionLocalProvider(LocalHaptics provides haptics) {
-                    AppFrame(bench, desk, settings, opener)
+                    AppFrame(bench, desk, settings, opener, analytics)
                     TagFeedback(bench, settings)
                     FakeTaps(bench, nfc)
                 }

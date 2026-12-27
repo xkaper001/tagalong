@@ -29,6 +29,7 @@ You asked for the whole app in one go, with your testing at the end. So this pla
 | `:core:data` | Library, settings, encryption, backup, webhooks |
 | `:core:designsystem` | Theme, shapes, type, motion, shared parts |
 | `:core:system` | `SystemControl`, standard actions, panels |
+| `:core:analytics` | Usage counts and crash reports through PostHog. `Scrub.kt` lists everything that may be sent |
 | `:core:privileged` | Shizuku and root. **Extra module**, so the `play` flavor cannot contain that code |
 | `:feature:*` | scan, tag, write, tasks, library, tools, card, settings |
 
@@ -36,10 +37,12 @@ You asked for the whole app in one go, with your testing at the end. So this pla
 
 | Decision | Now | Where |
 |---|---|---|
-| Name | Tagalong | `brand` in `core/designsystem`, `app_name` in `app` |
+| Name | TagAlong, as in Play Console. Folders, classes and the build still say Tagalong | `brand` in `core/designsystem`, `app_name` in `app` |
 | Application ID | `dev.xkaper.tagalong`, also the domain of task and webhook records. Android treats a changed ID as a new app, and tags written with the old one stop opening it | `app/build.gradle.kts`, together with `RecordCodec.EXTERNAL_DOMAIN` and the `nfc` path in the manifest |
 | Language, price | English only, free | |
 | Flavors | `full` with Shizuku and root, `play` without | `app/build.gradle.kts` |
+| Analytics | PostHog project TagAlong (US) in release builds of both flavors, none in debug builds. No tag contents, typed text, error messages or location. This replaces "no analytics" in `PROMPT.md` | `core/analytics` |
+| Website | tagalong.xkaper.dev, a Cloudflare Worker. Deploy with `pnpm install` and `pnpm run deploy` in `site` | `site` |
 | Wi-Fi and tag passwords in exports | Left out unless switched on | |
 
 ## Permissions
@@ -49,7 +52,7 @@ You asked to be asked first. Since you wanted no stops, here is every one, so yo
 | Permission | Why | When the user is asked |
 |---|---|---|
 | NFC | Reading and writing | Never, granted on install |
-| Internet, network state | Webhooks and web request steps only | Never, granted on install |
+| Internet, network state | Analytics, crash reports, webhooks and web request steps | Never, granted on install |
 | Wi-Fi state, change Wi-Fi state | Suggest a network from a tag, check Wi-Fi switches | Never, granted on install |
 | Bluetooth, Bluetooth admin | Android 11 and older only: the Bluetooth switch | Never, granted on install |
 | Set alarm | Alarm and timer steps | Never, granted on install |
@@ -62,7 +65,7 @@ No location, contacts, calls, SMS or storage permission. The `full` flavor also 
 
 ## Where the app differs from the pictures or the prompt
 
-- **QR scanning uses ZXing, not a separate barcode kit.** Google's ML Kit reports usage data, which clashes with "no analytics". ZXing was already on your list for drawing codes.
+- **QR scanning uses ZXing, not a separate barcode kit.** Google's ML Kit reports usage data of its own, outside our control. ZXing was already on your list for drawing codes.
 - **Action counts** come from the real registry, so they are lower than in the picture.
 - **Antenna** shows three states the phone can measure (nothing, found, steady) instead of eight bars.
 - **Transit** shows Suica, PASMO, ICOCA and other Japanese cards of that format. Every other card shows its type and "Private". The pictured dollar card has no documented open format. Station names and "about 5 more rides" are left out, since the card holds no such facts.
@@ -82,10 +85,11 @@ No location, contacts, calls, SMS or storage permission. The `full` flavor also 
 7. **Google Play** may ask about the "change system settings" and Do Not Disturb permissions. Check its policy before uploading.
 
 8. **Compatible chips.** The tags in the phone test come from another maker and give the answer of an NTAG213 with a different maker number. The app calls them "NTAG213 compatible" and never names a maker. NTAG215 and NTAG216 compatible chips are recognised by the same answer format, but that is assumed: only the 213 kind has been measured. Such chips have no signature from NXP to check.
+9. **Crash reports from release builds have shortened names.** To read one, keep `app/build/outputs/mapping/<build>/mapping.txt` of every version you publish and run it through R8's `retrace`. PostHog's Gradle plugin can upload it instead, which needs a personal key.
 
 ## Libraries beyond your list
 
-For the app: AndroidX profile installer (needed for a baseline profile) and graphics-shapes (the morphing shapes). For tests only: JUnit, Robolectric, Compose UI test, Ktor's fake server.
+For the app: PostHog (analytics and crash reports, and with it OkHttp, Gson and Curtains), AndroidX profile installer (needed for a baseline profile) and graphics-shapes (the morphing shapes). For tests only: JUnit, Robolectric, Compose UI test, Ktor's fake server.
 
 ## Building
 

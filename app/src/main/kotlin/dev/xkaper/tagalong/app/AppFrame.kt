@@ -21,6 +21,7 @@ import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import androidx.navigation3.scene.SinglePaneSceneStrategy
 import androidx.navigation3.ui.NavDisplay
+import dev.xkaper.tagalong.core.analytics.Analytics
 import dev.xkaper.tagalong.core.data.ScanDesk
 import dev.xkaper.tagalong.core.data.ScanMode
 import dev.xkaper.tagalong.core.data.SettingsStore
@@ -38,6 +39,7 @@ import dev.xkaper.tagalong.feature.tag.*
 import dev.xkaper.tagalong.feature.tasks.*
 import dev.xkaper.tagalong.feature.tools.*
 import dev.xkaper.tagalong.feature.write.*
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** Moves through the screens. The first entry is always one of the five main ones. */
 class AppNavigator(val stack: NavBackStack<Route>) : Navigator {
@@ -75,9 +77,10 @@ class AppNavigator(val stack: NavBackStack<Route>) : Navigator {
 }
 
 @Composable
-fun AppFrame(bench: TagWorkbench, desk: ScanDesk, settings: SettingsStore, opener: RecordOpener) {
+fun AppFrame(bench: TagWorkbench, desk: ScanDesk, settings: SettingsStore, opener: RecordOpener, analytics: Analytics) {
     val stack = rememberSerializable(serializer = NavBackStackSerializer(Route.serializer())) { NavBackStack<Route>(Route.Scan) }
     val nav = remember(stack) { AppNavigator(stack) }
+    LaunchedEffect(nav, analytics) { snapshotFlow { nav.top.screenName }.distinctUntilChanged().collect(analytics::screen) }
     CompositionLocalProvider(LocalNavigator provides nav) {
         TagEvents(nav, bench, settings, opener)
         Shell(nav, onScan = { bench.start(desk.readJob()); nav.open(Route.Touch) }) { route -> Place(route) }

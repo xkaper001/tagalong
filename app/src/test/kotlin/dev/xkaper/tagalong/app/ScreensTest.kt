@@ -98,7 +98,7 @@ object Sample {
         "LibraryNoHits" to Shot(844, MainTab.Library) { LibraryScreen(LibraryUi(tags, query = "zzz")) },
         "Emulate" to Shot(844) { CardScreen(CardUi(cards, sharing = true, reads = 3)) },
         "EditCard" to Shot(1100) { EditCardScreen(EditCardUi(loaded = true)) },
-        "Settings" to Shot(1000) { SettingsScreen(AppSettings()) },
+        "Settings" to Shot(1220) { SettingsScreen(AppSettings(), analyticsId = "019e4555-460e-7000-8b74-079c7e43830d") },
         "Advanced" to Shot(1300) { AdvancedScreen(AdvancedUi(mapOf(ProviderKind.Standard to ProviderStatus.Ready, ProviderKind.Shizuku to ProviderStatus.NeedsAccess, ProviderKind.Root to ProviderStatus.TurnedOff), routes)) },
         "Backup" to Shot(844) { BackupScreen(BackupUi(at(9, 0, -1))) },
         "Copy" to Shot(844) { CopyScreen(CopyUi(tag, done = 4, total = 10)) },

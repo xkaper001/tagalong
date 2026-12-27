@@ -28,6 +28,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import dev.xkaper.tagalong.core.analytics.Analytics
 import dev.xkaper.tagalong.core.data.*
 import dev.xkaper.tagalong.core.designsystem.*
 import dev.xkaper.tagalong.core.designsystem.Card
@@ -43,7 +44,8 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltViewModel
-class SettingsViewModel @Inject constructor(private val store: SettingsStore) : ViewModel() {
+class SettingsViewModel @Inject constructor(private val store: SettingsStore, private val analytics: Analytics) : ViewModel() {
+    val analyticsId: String? get() = analytics.id
     val ui: StateFlow<AppSettings> = store.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppSettings())
     fun change(f: (AppSettings) -> AppSettings) { viewModelScope.launch { store.update(f) } }
 }
@@ -52,11 +54,17 @@ class SettingsViewModel @Inject constructor(private val store: SettingsStore) : 
 fun SettingsRoute(vm: SettingsViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
-    SettingsScreen(ui, { nav.back() }, vm::change, nav::open)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    SettingsScreen(ui, { nav.back() }, vm::change, nav::open, vm.analyticsId, {
+        runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY))) }
+    }) { id -> context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("ID", id)) }
 }
 
+private const val PRIVACY_POLICY = "https://tagalong.xkaper.dev/privacy"
+
+/** [analyticsId] is what someone has to send to get their usage data deleted. Without analytics there is none. */
 @Composable
-fun SettingsScreen(s: AppSettings, onBack: () -> Unit = {}, onChange: ((AppSettings) -> AppSettings) -> Unit = {}, onOpen: (Route) -> Unit = {}) {
+fun SettingsScreen(s: AppSettings, onBack: () -> Unit = {}, onChange: ((AppSettings) -> AppSettings) -> Unit = {}, onOpen: (Route) -> Unit = {}, analyticsId: String? = null, onPrivacy: () -> Unit = {}, onCopyId: (String) -> Unit = {}) {
     val haptics = LocalHaptics.current
     var language by rememberSaveable { mutableStateOf(false) }
     ToolScreen(stringResource(R.string.make_it_yours), onBack, headlineMaxLines = 1, spacing = 10.dp) {
@@ -82,6 +90,13 @@ fun SettingsScreen(s: AppSettings, onBack: () -> Unit = {}, onChange: ((AppSetti
             Triple(R.string.open_source, D.drawable.ic_code, stringResource(R.string.open_source_text)) to { onOpen(Route.Licenses) },
         )
         Segments(rows) { (row, go), shape -> ItemRow(stringResource(row.first), shape, subtitle = row.third, onClick = go, leading = { RowIcon(row.second) }, trailing = { Chevron() }) }
+        SectionTitle(stringResource(R.string.privacy), Modifier.padding(start = 4.dp, top = 10.dp))
+        var copied by remember { mutableStateOf(false) }
+        val privacy = listOfNotNull(
+            Triple(R.string.privacy_policy, D.drawable.ic_shield, stringResource(R.string.privacy_policy_text)) to onPrivacy,
+            analyticsId?.let { id -> Triple(R.string.analytics_id, D.drawable.ic_fingerprint, if (copied) stringResource(R.string.analytics_id_copied) else id) to { onCopyId(id); copied = true } },
+        )
+        Segments(privacy) { (row, go), shape -> ItemRow(stringResource(row.first), shape, subtitle = row.third, onClick = go, leading = { RowIcon(row.second) }) }
         Text(stringResource(R.string.about), Modifier.padding(6.dp), style = Type.small, color = Tagalong.colors.onSurfaceVariant)
     }
     if (language) ConfirmDialog(stringResource(R.string.language), stringResource(R.string.language_text), stringResource(D.string.ok), { language = false }, { language = false }, dismiss = "")

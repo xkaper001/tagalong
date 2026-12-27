@@ -53,7 +53,7 @@ android {
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 dependencies {
-    listOf("ndef", "chips", "tasks", "nfc", "data", "designsystem", "system").forEach { implementation(project(":core:$it")) }
+    listOf("ndef", "chips", "tasks", "nfc", "data", "designsystem", "system", "analytics").forEach { implementation(project(":core:$it")) }
     listOf("scan", "tag", "write", "tasks", "library", "tools", "card", "settings").forEach { implementation(project(":feature:$it")) }
     "fullImplementation"(project(":core:privileged"))
     implementation(libs.androidx.core)
