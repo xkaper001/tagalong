@@ -18,6 +18,8 @@ class FakeTag(val chip: ChipModel, val uid: ByteArray, content: ByteArray? = nul
     var failedTries = 0
     /** Flips a byte in everything written to user memory, like a worn out chip. */
     var corruptsWrites = false
+    /** Null when Android cannot lock this tag, otherwise whether it did. */
+    var lockedByAndroid: Boolean? = null
     private var countedThisTap = false
     private var loggedIn = false
     private var configLockActive = false
@@ -156,7 +158,7 @@ private class FakeNdef(private val tag: FakeTag, private val step: suspend () ->
     private val user get() = tag.memory.copyOfRange(16, (layout.lastUserPage + 1) * 4)
     override val maxSize = layout.userBytes
     override val writable = true
-    override val canLock = false
+    override val canLock = tag.lockedByAndroid != null
     override val formatted = tag.memory[12].u() == 0xE1
     override val foundSize = Tlv.find(user)?.message?.size?.takeIf { it > 0 }
 
@@ -173,7 +175,7 @@ private class FakeNdef(private val tag: FakeTag, private val step: suspend () ->
         Tlv.wrap(message, Tlv.keepablePrefix(user)).also { if (tag.corruptsWrites) it[it.size - 2]++ }.copyInto(tag.memory, 16)
     }
 
-    override suspend fun lock() = throw TagProblemException(Problem.Unsupported)
+    override suspend fun lock() { step(); if (!canLock) throw TagProblemException(Problem.Unsupported); tag.lockedByAndroid = true }
 }
 
 /** One simulated touch. [loseAfter] pulls the tag away after that many commands. */

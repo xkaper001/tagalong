@@ -260,6 +260,7 @@ private fun TroubleScreen(ui: TouchUi.Trouble, onCancel: () -> Unit, onRetry: ()
         Problem.NoKey -> R.string.p_no_key to R.string.p_no_key_text
         Problem.Refused -> R.string.p_refused to if (ui.half) R.string.p_refused_changed else R.string.p_refused_text
         Problem.NothingToRead -> R.string.p_nothing to R.string.p_nothing_text
+        Problem.NotLocked -> R.string.p_not_locked to R.string.p_not_locked_text
         Problem.CopyFailed -> R.string.p_copy to R.string.p_copy_text
     }
     Screen(

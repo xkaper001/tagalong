@@ -33,8 +33,8 @@ sealed interface BenchState {
     /** The tag moved. [mayHaveChanged] is true only when a write had started. */
     data class Interrupted(val job: TagJob, val progress: TagProgress?, val mayHaveChanged: Boolean) : BenchState
     data class Failed(val job: TagJob, val problem: Problem, val mayHaveChanged: Boolean, val detail: Int = 0) : BenchState {
-        /** The two problems whose message says to touch the same tag again. All others wait for Try again. */
-        val repeatsOnTouch get() = job.writes && (problem == Problem.CheckFailed || problem == Problem.Refused && mayHaveChanged)
+        /** The problems whose message says to touch the same tag again. All others wait for Try again. */
+        val repeatsOnTouch get() = job.writes && (problem == Problem.CheckFailed || problem == Problem.NotLocked || problem == Problem.Refused && mayHaveChanged)
     }
 }
 

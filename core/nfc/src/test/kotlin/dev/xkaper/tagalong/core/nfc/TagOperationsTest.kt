@@ -265,6 +265,20 @@ class TagOperationsTest {
         assertTrue(android(tag, FakeLook.OtherType).read().blank)
     }
 
+    @Test fun `a tag is only locked once its content is checked`() = runTest {
+        val tag = FakeTag(ChipModel.Ntag213, uid).apply { lockedByAndroid = false }
+        val lock = WriteOptions(lockAfter = true)
+        assertEquals(Problem.NotLocked, problem { android(tag, FakeLook.OtherType).write(words(50), lock) })
+        assertEquals(false, tag.lockedByAndroid)
+        // The next touch finds a message of the same size, so now it can be checked.
+        assertTrue(android(tag, FakeLook.OtherType).write(words(50), lock).checked)
+        assertEquals(true, tag.lockedByAndroid)
+        // Switching the check off is the user's own choice.
+        val other = FakeTag(ChipModel.Ntag213, uid).apply { lockedByAndroid = false }
+        android(other, FakeLook.OtherType).write(words(50), WriteOptions(check = false, lockAfter = true))
+        assertEquals(true, other.lockedByAndroid)
+    }
+
     @Test fun `a real mismatch still fails`() = runTest {
         for (look in FakeLook.entries) {
             val tag = FakeTag(ChipModel.Ntag213, uid)

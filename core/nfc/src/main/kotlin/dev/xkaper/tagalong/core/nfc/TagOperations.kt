@@ -20,6 +20,8 @@ enum class Problem {
     TooLarge, Locked, PasswordNeeded, WrongPassword, Unsupported, SetupLocked, DifferentChip, CheckFailed, NoKey, Refused, NothingToRead,
     /** The old content could not be kept, so nothing was changed. */
     CopyFailed,
+    /** The content was written but could not be checked, so the asked lock was left out. A lock is for good. */
+    NotLocked,
 }
 
 class TagProblemException(val problem: Problem, val detail: Int = 0) : Exception(problem.name)
@@ -243,6 +245,8 @@ class TagOperations(
         access.write(message)
         sentThroughAndroid = records
         val checked = options.check && checkWithAndroid(access, records, message)
+        // Once written, the next touch finds the same size, which is what Android needs to read it back for sure.
+        if (options.lockAfter && options.check && !checked) throw TagProblemException(Problem.NotLocked)
         if (options.lockAfter) { if (!access.canLock) throw TagProblemException(Problem.Unsupported); access.lock() }
         return Written(message.size, checked)
     }
