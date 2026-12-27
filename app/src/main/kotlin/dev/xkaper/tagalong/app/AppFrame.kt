@@ -78,12 +78,18 @@ class AppNavigator(val stack: NavBackStack<Route>) : Navigator {
 }
 
 @Composable
-fun AppFrame(bench: TagWorkbench, desk: ScanDesk, settings: SettingsStore, opener: RecordOpener, analytics: Analytics) {
+fun AppFrame(bench: TagWorkbench, desk: ScanDesk, settings: SettingsStore, opener: RecordOpener, analytics: Analytics, /** A task to show, from its notification. */ asked: String? = null, onAsked: () -> Unit = {}) {
     val stack = rememberSerializable(serializer = NavBackStackSerializer(Route.serializer())) { NavBackStack<Route>(Route.Scan) }
     val nav = remember(stack) { AppNavigator(stack) }
     LaunchedEffect(nav, analytics) { snapshotFlow { nav.top.screenName }.distinctUntilChanged().collect(analytics::screen) }
     CompositionLocalProvider(LocalNavigator provides nav) {
         TagEvents(nav, bench, settings, opener)
+        LaunchedEffect(asked) {
+            if (asked == null) return@LaunchedEffect
+            if (nav.top is Route.RunTask) nav.back()
+            nav.open(Route.RunTask("live:$asked", System.currentTimeMillis()))
+            onAsked()
+        }
         Shell(nav, onScan = { bench.start(desk.readJob()); nav.open(Route.Touch) }) { route -> Place(route) }
     }
 }

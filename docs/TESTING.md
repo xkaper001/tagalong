@@ -58,6 +58,10 @@ After "Force stop" in Android settings, a task tag does not open the app until y
 - [~] Raw command `60`, byte editing, serial and counter in a link. *Raw commands work. Byte editing and links are not tested.*
 
 ## Tasks
+- [ ] With another app open, touch your own task tag. That app stays on screen. Android 16 and newer show a chip in the status bar, older phones drop a notification down. The first time, Android asks to allow notifications.
+- [ ] Do the same with a task that waits 30 seconds. The chip counts down, Stop ends it, and touching the notification opens the task without starting it again.
+- [ ] Do the same with a task that opens an app. The app opens right away. After a wait it says "Tap to go on" instead.
+- [ ] Do the same with Live Updates or all notifications switched off for TagAlong. The first gives a normal notification, the second opens the app as before.
 - [~] Build a task, write it, touch it. Your own task runs; the same task from another phone's Tagalong asks first and shows its steps. *Your own task runs (torch). A task from another phone is not tested.*
 - [ ] Do Not Disturb, brightness and volume.
 - [ ] Wi-Fi, Bluetooth and hotspot **without** Shizuku: the panel opens.

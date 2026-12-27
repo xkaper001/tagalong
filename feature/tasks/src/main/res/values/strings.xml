@@ -83,5 +83,11 @@
     <string name="o_working">Working on it</string><string name="o_done">Done</string><string name="o_opened">Opened. Finish it there.</string><string name="o_unconfirmed">Sent. This phone does not say if it worked.</string><string name="o_permission">Needs your OK. Tap to allow it.</string><string name="o_failed">That did not work</string>
     <plurals name="waiting"><item quantity="one">Waiting %d second</item><item quantity="other">Waiting %d seconds</item></plurals>
     <string name="nothing_matched">No step matched right now, so nothing changed.</string>
+    <string name="live_offer">Show tasks at the top of the screen</string><string name="live_offer_text">Your phone can show a task as a small live capsule while it runs. You have to allow it once. OnePlus and OPPO call this Live Alerts, others Live Updates.</string><string name="live_turn_on">Turn on</string><string name="live_not_now">Not now</string>
+    <string name="live_channel">Tasks from tags</string><string name="live_channel_text">What a task is doing after you touch its tag</string>
+    <string name="live_tap">Tap to go on: %s</string><string name="live_chip_tap">Tap</string><string name="live_chip_done">Done</string>
+    <string name="live_one_done">%1$s: %2$s</string><string name="live_timed_out">Not finished. Nobody opened the next step.</string>
+    <plurals name="live_done"><item quantity="one">%d step done</item><item quantity="other">%d steps done</item></plurals>
+    <plurals name="live_problems"><item quantity="one">%d step needs a look</item><item quantity="other">%d steps need a look</item></plurals>
     <string name="keep_task">Save to my tasks</string><string name="kept">Saved to your tasks</string>
 </resources>

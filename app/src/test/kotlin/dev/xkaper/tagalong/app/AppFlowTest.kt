@@ -64,6 +64,8 @@ class AppFlowTest {
 
     companion object {
         @JvmStatic @BeforeClass fun keystore() {
+            // Every simulated Android version has classes of its own, so the stand-in of another one does not fit.
+            Security.removeProvider("AndroidKeyStore")
             Security.addProvider(object : @Suppress("DEPRECATION") Provider("AndroidKeyStore", 1.0, "test") { init { put("KeyStore.AndroidKeyStore", MemoryKeystore::class.java.name); put("KeyGenerator.AES", MemoryKeyGenerator::class.java.name) } })
         }
         fun tag(vararg drafts: Draft, chip: ChipModel = ChipModel.Ntag215, n: Int = 1): FakeTag = FakeTag(chip, byteArrayOf(4, 1, 2, 3, 4, 5, n.toByte())).also { t ->

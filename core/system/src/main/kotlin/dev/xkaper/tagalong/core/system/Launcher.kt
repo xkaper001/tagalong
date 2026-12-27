@@ -12,9 +12,11 @@ import kotlinx.coroutines.flow.first
  */
 class Launcher(private val context: Context) {
     val foreground = MutableStateFlow(false)
+    /** A step cannot go on until the user opens the app. */
+    val blocked = MutableStateFlow(false)
 
     suspend fun start(intent: Intent): Boolean {
-        foreground.first { it }
+        if (!foreground.value) try { blocked.value = true; foreground.first { it } } finally { blocked.value = false }
         return startNow(intent)
     }
 

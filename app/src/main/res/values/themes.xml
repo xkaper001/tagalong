@@ -5,4 +5,8 @@
     <style name="Theme.Tagalong" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
     </style>
+    <!-- For the activity that takes a tag and shows nothing. -->
+    <style name="Theme.Tagalong.Tap" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>

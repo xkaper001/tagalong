@@ -10,6 +10,7 @@
     <string name="data">Data</string>
     <string name="backup">Back up library</string><string name="open_source">Open source</string><string name="open_source_text">Works this app is built with</string><string name="last_backup">Last backup: %s</string><string name="no_backup">No backup yet</string>
     <string name="webhook">Send scans to a URL</string><string name="webhook_none">Not set up</string><string name="webhook_off">Off</string><string name="webhook_on">On</string>
+    <string name="settings_live">Live task capsule</string><string name="settings_live_on">On. Tasks from tags show at the top of the screen</string><string name="settings_live_off">Off. Turn on Live Alerts or Live Updates</string>
     <string name="settings_advanced">Advanced control</string><string name="advanced_text">Let tasks flip Wi-Fi, Bluetooth and more</string>
     <string name="language">Language</string><string name="english">English</string><string name="language_text">TagAlong speaks only English for now.</string>
     <string name="about">TagAlong is free, with no ads and no accounts. It sends usage counts and crash reports, never what is on your tags or what you type.</string>

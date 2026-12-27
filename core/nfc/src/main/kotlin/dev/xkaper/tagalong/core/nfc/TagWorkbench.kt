@@ -96,6 +96,9 @@ class TagWorkbench(
         if (current === job) cancel()
     }
 
+    /** For a tag that is used without a job here. False when it only stayed on the phone since its last use. */
+    @Synchronized fun claim(tag: TagSession): Boolean = !isResting(tag).also { rest(tag) }
+
     @Synchronized fun onTag(tag: TagSession) {
         val current = _state.value
         if (current is BenchState.Working) { tag.close(); return }

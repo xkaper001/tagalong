@@ -25,6 +25,8 @@ data class AppSettings(
     val lastBackup: Long? = null,
     /** Root is off until the user turns it on. */
     val useRoot: Boolean = false,
+    /** The user does not want to hear about Live Updates again. */
+    val liveHintSeen: Boolean = false,
     /** Best antenna spot the user confirmed, as fractions of the phone's back. */
     val antennaX: Float? = null, val antennaY: Float? = null,
 )
@@ -38,7 +40,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         store.edit { p ->
             val s = change(read(p))
             p[PALETTE] = s.palette; p[THEME] = s.theme.name; p[BUZZ] = s.buzz; p[SOUND] = s.sound; p[OPEN] = s.openLinks; p[KEEP] = s.keepScans
-            p[MODE] = s.scanMode.name; p[HOOK_ON] = s.webhookOn; p[HOOK_URL] = s.webhookUrl; p[HOOK_METHOD] = s.webhookMethod; p[ROOT] = s.useRoot
+            p[MODE] = s.scanMode.name; p[HOOK_ON] = s.webhookOn; p[HOOK_URL] = s.webhookUrl; p[HOOK_METHOD] = s.webhookMethod; p[ROOT] = s.useRoot; p[LIVE_HINT] = s.liveHintSeen
             s.lastBackup?.let { p[BACKUP] = it }
             s.antennaX?.let { p[AX] = it } ?: p.remove(AX)
             s.antennaY?.let { p[AY] = it } ?: p.remove(AY)
@@ -49,7 +51,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val d = AppSettings()
         return AppSettings(
             p[PALETTE] ?: d.palette, ThemeMode.entries.firstOrNull { it.name == p[THEME] } ?: d.theme, p[BUZZ] ?: d.buzz, p[SOUND] ?: d.sound, p[OPEN] ?: d.openLinks, p[KEEP] ?: d.keepScans,
-            ScanMode.entries.firstOrNull { it.name == p[MODE] } ?: d.scanMode, p[HOOK_ON] ?: false, p[HOOK_URL].orEmpty(), p[HOOK_METHOD] ?: d.webhookMethod, p[BACKUP], p[ROOT] ?: false, p[AX], p[AY],
+            ScanMode.entries.firstOrNull { it.name == p[MODE] } ?: d.scanMode, p[HOOK_ON] ?: false, p[HOOK_URL].orEmpty(), p[HOOK_METHOD] ?: d.webhookMethod, p[BACKUP], p[ROOT] ?: false, p[LIVE_HINT] ?: false, p[AX], p[AY],
         )
     }
 
@@ -57,7 +59,7 @@ class SettingsStore(private val store: DataStore<Preferences>) {
         val PALETTE = stringPreferencesKey("palette"); val THEME = stringPreferencesKey("theme")
         val BUZZ = booleanPreferencesKey("buzz"); val SOUND = booleanPreferencesKey("sound")
         val OPEN = booleanPreferencesKey("open_links"); val KEEP = booleanPreferencesKey("keep_scans")
-        val MODE = stringPreferencesKey("scan_mode"); val ROOT = booleanPreferencesKey("use_root")
+        val MODE = stringPreferencesKey("scan_mode"); val ROOT = booleanPreferencesKey("use_root"); val LIVE_HINT = booleanPreferencesKey("live_hint_seen")
         val HOOK_ON = booleanPreferencesKey("webhook_on"); val HOOK_URL = stringPreferencesKey("webhook_url"); val HOOK_METHOD = stringPreferencesKey("webhook_method")
         val BACKUP = longPreferencesKey("last_backup"); val AX = floatPreferencesKey("antenna_x"); val AY = floatPreferencesKey("antenna_y")
     }

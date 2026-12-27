@@ -10,6 +10,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.xkaper.tagalong.core.analytics.Analytics
 import dev.xkaper.tagalong.core.data.ScanDesk
@@ -24,6 +26,7 @@ import dev.xkaper.tagalong.core.nfc.TagWorkbench
 import dev.xkaper.tagalong.core.system.Launcher
 import dev.xkaper.tagalong.feature.scan.TagFeedback
 import dev.xkaper.tagalong.feature.tag.RecordOpener
+import dev.xkaper.tagalong.feature.tasks.TaskNotices
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -36,10 +39,12 @@ import javax.inject.Inject
 class TagalongApp : Application() {
     @Inject lateinit var analytics: Analytics
     @Inject lateinit var bench: TagWorkbench
+    /** For small work that outlives the screen that started it. */
+    val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { reportTagJobs(bench, analytics) }
+        background.launch { reportTagJobs(bench, analytics) }
     }
 }
 
@@ -54,12 +59,14 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var analytics: Analytics
 
     private val haptics by lazy { Haptics.of(this) }
+    /** A task whose notification was tapped. */
+    private var asked by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Only a fresh start. After a rotation the same intent would read the tag twice.
-        if (savedInstanceState == null) nfc.onIntent(intent)
+        if (savedInstanceState == null) open(intent)
         setContent {
             val s by settings.settings.collectAsStateWithLifecycle(null)
             // One frame of plain background until the theme is known, so the wrong one never flashes.
@@ -68,7 +75,7 @@ class MainActivity : ComponentActivity() {
             val dark = when (now.theme) { ThemeMode.Light -> false; ThemeMode.Dark -> true; ThemeMode.Phone -> isSystemInDarkTheme() }
             TagalongTheme(Palette.entries.firstOrNull { it.name == now.palette } ?: Palette.Fern, dark) {
                 CompositionLocalProvider(LocalHaptics provides haptics) {
-                    AppFrame(bench, desk, settings, opener, analytics)
+                    AppFrame(bench, desk, settings, opener, analytics, asked) { asked = null }
                     TagFeedback(bench, settings)
                     FakeTaps(bench, nfc)
                 }
@@ -76,7 +83,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); nfc.onIntent(intent) }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); open(intent) }
+    private fun open(intent: Intent) {
+        if (intent.action != TaskNotices.SHOW) nfc.onIntent(intent)
+        else if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) asked = intent.getStringExtra(TaskNotices.EXTRA_TASK)
+    }
     override fun onResume() { super.onResume(); nfc.onResume(this); launcher.foreground.value = true }
     override fun onPause() { launcher.foreground.value = false; nfc.onPause(this); super.onPause() }
 }

@@ -98,4 +98,11 @@ class TasksTest {
         assertEquals(setOf("on"), ActionRegistry.problems(act("flashlight", "on" to "3")))
         assertEquals(setOf("url"), ActionRegistry.problems(act("open_link", "url" to "http://a.example")))
     }
+
+    @Test fun `steps and waiting are counted before a run`() {
+        val a = act("flashlight", "on" to "2")
+        val steps = listOf(a, Step.Repeat(3, listOf(a, Step.Wait(10))), Step.If(Condition.Days(setOf(1)), listOf(a, a, Step.Wait(5)), listOf(Step.Wait(60))))
+        assertEquals(6L, steps.planned(Moment(0, 1))); assertEquals(4L, steps.planned(Moment(0, 2)))
+        assertEquals(90L, steps.longestWait())
+    }
 }

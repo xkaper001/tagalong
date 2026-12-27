@@ -26,7 +26,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.xkaper.tagalong.core.system.LiveUpdates
 import androidx.lifecycle.viewModelScope
 import dev.xkaper.tagalong.core.analytics.Analytics
 import dev.xkaper.tagalong.core.data.*
@@ -55,16 +57,18 @@ fun SettingsRoute(vm: SettingsViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
     val context = androidx.compose.ui.platform.LocalContext.current
+    var live by remember { mutableStateOf(LiveUpdates.isOn(context)) }
+    LifecycleResumeEffect(context) { live = LiveUpdates.isOn(context); onPauseOrDispose { } }
     SettingsScreen(ui, { nav.back() }, vm::change, nav::open, vm.analyticsId, {
         runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY))) }
-    }) { id -> context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("ID", id)) }
+    }, live, { LiveUpdates.openPage(context) }) { id -> context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("ID", id)) }
 }
 
 private const val PRIVACY_POLICY = "https://tagalong.xkaper.dev/privacy"
 
 /** [analyticsId] is what someone has to send to get their usage data deleted. Without analytics there is none. */
 @Composable
-fun SettingsScreen(s: AppSettings, onBack: () -> Unit = {}, onChange: ((AppSettings) -> AppSettings) -> Unit = {}, onOpen: (Route) -> Unit = {}, analyticsId: String? = null, onPrivacy: () -> Unit = {}, onCopyId: (String) -> Unit = {}) {
+fun SettingsScreen(s: AppSettings, onBack: () -> Unit = {}, onChange: ((AppSettings) -> AppSettings) -> Unit = {}, onOpen: (Route) -> Unit = {}, analyticsId: String? = null, onPrivacy: () -> Unit = {}, /** Null where the phone has no Live Updates. */ live: Boolean? = null, onLive: () -> Unit = {}, onCopyId: (String) -> Unit = {}) {
     val haptics = LocalHaptics.current
     var language by rememberSaveable { mutableStateOf(false) }
     ToolScreen(stringResource(R.string.make_it_yours), onBack, headlineMaxLines = 1, spacing = 10.dp) {
@@ -82,7 +86,8 @@ fun SettingsScreen(s: AppSettings, onBack: () -> Unit = {}, onChange: ((AppSetti
             SwitchRow(stringResource(R.string.keep), s.keepScans, { v -> onChange { it.copy(keepScans = v) } }, segmentShape(3, 4), subtitle = stringResource(R.string.settings_keep_text), icon = D.drawable.ic_bookmarks)
         }
         SectionTitle(stringResource(R.string.data), Modifier.padding(start = 4.dp, top = 10.dp))
-        val rows = listOf(
+        val rows = listOfNotNull(
+            live?.let { Triple(R.string.settings_live, D.drawable.ic_bolt, stringResource(if (it) R.string.settings_live_on else R.string.settings_live_off)) to onLive },
             Triple(R.string.backup, D.drawable.ic_save, s.lastBackup?.let { stringResource(R.string.last_backup, dayText(it)) } ?: stringResource(R.string.no_backup)) to { onOpen(Route.Backup) },
             Triple(R.string.webhook, D.drawable.ic_web, stringResource(if (s.webhookOn) R.string.webhook_on else if (s.webhookUrl.isBlank()) R.string.webhook_none else R.string.webhook_off)) to { onOpen(Route.Webhook) },
             Triple(R.string.settings_advanced, D.drawable.ic_admin_panel_settings, stringResource(R.string.advanced_text)) to { onOpen(Route.Advanced) },

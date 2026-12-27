@@ -20,24 +20,34 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import android.content.Context
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import dev.xkaper.tagalong.core.data.Library
+import dev.xkaper.tagalong.core.data.SettingsStore
+import dev.xkaper.tagalong.core.system.LiveUpdates
 import dev.xkaper.tagalong.core.designsystem.*
 import dev.xkaper.tagalong.core.designsystem.R as D
 import dev.xkaper.tagalong.core.system.ProviderKind
 import dev.xkaper.tagalong.core.system.SystemControl
 import dev.xkaper.tagalong.core.tasks.*
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 
 /** [routes] says, for this phone, which switches work by themselves. */
-data class TasksUi(val tasks: List<TaskDef> = emptyList(), val routes: Map<SystemSwitch, ProviderKind> = emptyMap(), val loaded: Boolean = true)
+data class TasksUi(val tasks: List<TaskDef> = emptyList(), val routes: Map<SystemSwitch, ProviderKind> = emptyMap(), val loaded: Boolean = true, /** Live Updates are off, and the user has not said no. */ val offerLive: Boolean = false)
 
 fun ActionSpec.isAutomatic(routes: Map<SystemSwitch, ProviderKind>) = if (switch != null) (routes[switch] ?: ProviderKind.Panel) != ProviderKind.Panel else !opensSomething
 
 @HiltViewModel
-class TasksViewModel @Inject constructor(library: Library, control: SystemControl) : ViewModel() {
-    val ui: StateFlow<TasksUi> = combine(library.tasks, flow { emit(SystemSwitch.entries.associateWith { control.routeFor(it) }) }) { t, r -> TasksUi(t, r) }
+class TasksViewModel @Inject constructor(library: Library, control: SystemControl, private val settings: SettingsStore, @ApplicationContext private val context: Context) : ViewModel() {
+    private val live = MutableStateFlow(LiveUpdates.isOn(context))
+    /** After a visit to the system's settings. */
+    fun look() { live.value = LiveUpdates.isOn(context) }
+    fun hideLive() { viewModelScope.launch { settings.update { it.copy(liveHintSeen = true) } } }
+    val ui: StateFlow<TasksUi> = combine(library.tasks, flow { emit(SystemSwitch.entries.associateWith { control.routeFor(it) }) }, live, settings.settings) { t, r, l, s -> TasksUi(t, r, offerLive = l == false && !s.liveHintSeen && t.isNotEmpty()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TasksUi(loaded = false))
 }
 
@@ -45,11 +55,13 @@ class TasksViewModel @Inject constructor(library: Library, control: SystemContro
 fun TasksRoute(vm: TasksViewModel = hiltViewModel()) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val nav = LocalNavigator.current
-    TasksScreen(ui, nav::open)
+    val context = LocalContext.current
+    LifecycleResumeEffect(vm) { vm.look(); onPauseOrDispose { } }
+    TasksScreen(ui, nav::open, { LiveUpdates.openPage(context) }, vm::hideLive)
 }
 
 @Composable
-fun TasksScreen(ui: TasksUi, onOpen: (Route) -> Unit = {}) {
+fun TasksScreen(ui: TasksUi, onOpen: (Route) -> Unit = {}, onLive: () -> Unit = {}, onHideLive: () -> Unit = {}) {
     val resources = LocalResources.current
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -72,6 +84,12 @@ fun TasksScreen(ui: TasksUi, onOpen: (Route) -> Unit = {}) {
             if (tasks.isEmpty() && actions.isEmpty()) EmptyState(D.drawable.ic_search, stringResource(R.string.tasks_nothing_found), stringResource(R.string.tasks_nothing_found_text), form = Form.Inspect)
         } else {
             if (tasks.isEmpty() && ui.loaded) EmptyState(D.drawable.ic_bolt, stringResource(R.string.tasks_no_tasks), stringResource(R.string.no_tasks_text), form = Form.Moment)
+            if (ui.offerLive) Note(stringResource(R.string.live_offer_text), title = stringResource(R.string.live_offer), tone = Tones.yellow) {
+                FlowRow(Modifier.padding(top = 10.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
+                    PillButton(stringResource(R.string.live_turn_on), onLive, icon = D.drawable.ic_bolt)
+                    PillButton(stringResource(R.string.live_not_now), onHideLive, tone = Tones.quiet)
+                }
+            }
             tasks.firstOrNull()?.let { FirstTask(it, onOpen) }
             val columns = if (LocalDensity.current.fontScale > 1.4f) 1 else 2
             tasks.drop(1).chunked(columns).forEachIndexed { r, row ->

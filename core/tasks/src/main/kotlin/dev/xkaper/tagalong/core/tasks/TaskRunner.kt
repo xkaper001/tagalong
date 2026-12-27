@@ -27,6 +27,26 @@ sealed interface TaskEvent {
     data object Complete : TaskEvent
 }
 
+/** How many actions these steps will run when they start [now]. */
+fun List<Step>.planned(now: Moment): Long = sumOf {
+    when (it) {
+        is Step.Action -> 1L
+        is Step.If -> (if (it.condition.holds(now)) it.then else it.otherwise).planned(now)
+        is Step.Repeat -> it.times * it.steps.planned(now)
+        is Step.Wait -> 0L
+    }
+}
+
+/** The most seconds these steps can spend waiting. */
+fun List<Step>.longestWait(): Long = sumOf {
+    when (it) {
+        is Step.Action -> 0L
+        is Step.If -> maxOf(it.then.longestWait(), it.otherwise.longestWait())
+        is Step.Repeat -> it.times * it.steps.longestWait()
+        is Step.Wait -> it.seconds.toLong()
+    }
+}
+
 /** Runs steps in order. A step that fails is reported and the rest still run. */
 class TaskRunner(private val executor: StepExecutor, private val now: () -> Moment) {
     fun run(task: TaskDef): Flow<TaskEvent> = flow {

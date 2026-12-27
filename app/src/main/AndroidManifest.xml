@@ -28,17 +28,31 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Tags with a task or webhook made by this app. Same domain as RecordCodec.EXTERNAL_DOMAIN. -->
+            <!-- Tags with a webhook made by this app. Same domain as RecordCodec.EXTERNAL_DOMAIN. -->
             <intent-filter>
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="vnd.android.nfc" android:host="ext" android:pathPrefix="/dev.xkaper.tagalong:" />
+                <data android:scheme="vnd.android.nfc" android:host="ext" android:pathPrefix="/dev.xkaper.tagalong:webhook" />
             </intent-filter>
             <!-- Other tags, when no other app wants them. -->
             <intent-filter>
                 <action android:name="android.nfc.action.TECH_DISCOVERED" />
             </intent-filter>
             <meta-data android:name="android.nfc.action.TECH_DISCOVERED" android:resource="@xml/tag_types" />
+        </activity>
+        <!-- Tags with a task. Invisible, in a task of its own, so the app on screen stays there. -->
+        <activity
+            android:name=".TapActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Tagalong.Tap">
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="vnd.android.nfc" android:host="ext" android:pathPrefix="/dev.xkaper.tagalong:task" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

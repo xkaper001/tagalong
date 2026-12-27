@@ -26,10 +26,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.util.Calendar
 import javax.inject.Inject
 
 @Module
@@ -44,34 +42,46 @@ data class RunUi(
     val log: List<Pair<Step.Action, StepOutcome?>> = emptyList(), val waiting: Int? = null, val routes: Map<SystemSwitch, ProviderKind> = emptyMap(), val saved: Boolean = false,
 )
 
-@HiltViewModel
-class RunViewModel @Inject constructor(private val library: Library, private val control: SystemControl, private val permissions: Permissions, executor: StepExecutor) : ViewModel() {
-    private val state = MutableStateFlow(RunUi())
-    val ui: StateFlow<RunUi> = state.asStateFlow()
-    private var job: Job? = null
-    private val runner = TaskRunner(executor) { Calendar.getInstance().let { Moment(it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE), (it.get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1) } }
+/** What to say about a step. Null means that it is still at work. */
+val StepOutcome?.text: Int get() = when (this) {
+    null -> R.string.o_working; StepOutcome.Done -> R.string.o_done; StepOutcome.OpenedPage -> R.string.o_opened; StepOutcome.Unconfirmed -> R.string.o_unconfirmed
+    is StepOutcome.NeedsPermission -> R.string.o_permission; is StepOutcome.Failed -> R.string.o_failed
+}
 
-    /** Only a task made on this phone, unchanged and without "Ask before running", starts by itself. */
+@HiltViewModel
+class RunViewModel @Inject constructor(private val library: Library, private val control: SystemControl, private val permissions: Permissions, private val runs: TaskRuns) : ViewModel() {
+    private val state = MutableStateFlow(RunUi())
+    /** The run on this screen, and whether it was started here. One that a tag started goes on when the screen closes. */
+    private val shown = MutableStateFlow<Long?>(null)
+    private var startedHere = false
+    val ui: StateFlow<RunUi> = combine(state, runs.current, shown) { s, run, id -> if (run == null || run.id != id) s else s.copy(running = run.running, finished = run.finished, log = run.log, waiting = run.waiting) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, RunUi())
+
+    /**
+     * Only a task made on this phone, unchanged and without "Ask before running", starts by itself.
+     * After "live:" comes a task that a tag started without the app. It is shown, never started again.
+     */
     fun open(source: String) { if (state.value.loaded) return; viewModelScope.launch {
-        val fromTag = source.startsWith("tap:") || source.trimStart().startsWith("{")
-        val task = if (fromTag) TaskJson.decode(source.removePrefix("tap:")) else library.task(source)
+        val live = source.startsWith("live:")
+        val fromTag = live || source.startsWith("tap:") || source.trimStart().startsWith("{")
+        val task = if (fromTag) TaskJson.decode(source.removePrefix("tap:").removePrefix("live:")) else library.task(source)
         val own = task != null && library.isOwnTask(task)
+        if (live) shown.value = runs.current.value?.takeIf { it.task == task }?.id
         state.value = RunUi(task, true, own, routes = SystemSwitch.entries.associateWith { control.routeFor(it) })
         if (task != null && own && (!fromTag || (source.startsWith("tap:") && !task.askFirst))) run()
     } }
 
     fun run() {
         val task = state.value.task ?: return
-        if (state.value.running) return
-        state.update { it.copy(running = true, finished = false, log = emptyList()) }
-        job = viewModelScope.launch { runner.run(task).collect { e -> state.update { s -> when (e) {
-            is TaskEvent.Started -> s.copy(log = s.log + (e.action to null), waiting = null)
-            is TaskEvent.Finished -> s.copy(log = s.log.dropLast(1) + (e.action to e.outcome))
-            is TaskEvent.Waiting -> s.copy(waiting = e.seconds)
-            TaskEvent.Complete -> s.copy(running = false, finished = true, waiting = null)
-        } } } }
+        if (ui.value.running) return
+        startedHere = true
+        shown.value = runs.start(task)
     }
-    fun stop() { job?.cancel(); state.update { it.copy(running = false, waiting = null) } }
+    private val isShown get() = runs.current.value?.id == shown.value
+    fun stop() { if (isShown) runs.stop() }
+    /** Leaving the screen stops only what was started on it. */
+    fun leave() { if (startedHere) stop() }
+    override fun onCleared() = leave()
     fun keep() { viewModelScope.launch { state.value.task?.let { library.saveTask(it) }; state.update { it.copy(own = true, saved = true) } } }
     fun permissionPage(need: Need) = permissions.request(need)
 }
@@ -82,7 +92,7 @@ fun RunTaskRoute(source: String, vm: RunViewModel = hiltViewModel()) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     LaunchedEffect(source) { vm.open(source) }
-    RunTaskScreen(ui, { vm.stop(); nav.back() }, vm::run, vm::stop, vm::keep) { runCatching { context.startActivity(vm.permissionPage(it)) } }
+    RunTaskScreen(ui, { vm.leave(); nav.back() }, vm::run, vm::stop, vm::keep) { runCatching { context.startActivity(vm.permissionPage(it)) } }
 }
 
 @Composable
@@ -106,7 +116,7 @@ fun RunTaskScreen(ui: RunUi, onBack: () -> Unit = {}, onRun: () -> Unit = {}, on
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(3.dp)) {
                 ui.log.forEachIndexed { i, (a, o) ->
                     val spec = ActionRegistry[a.action] ?: return@forEachIndexed
-                    val text = stringResource(when (o) { null -> R.string.o_working; StepOutcome.Done -> R.string.o_done; StepOutcome.OpenedPage -> R.string.o_opened; StepOutcome.Unconfirmed -> R.string.o_unconfirmed; is StepOutcome.NeedsPermission -> R.string.o_permission; is StepOutcome.Failed -> R.string.o_failed })
+                    val text = stringResource(o.text)
                     ItemRow(stringResource(spec.look.title), segmentShape(i, ui.log.size), subtitle = text, onClick = (o as? StepOutcome.NeedsPermission)?.let { { onAllow(it.need) } }, onClickLabel = stringResource(R.string.tasks_allow), leading = { Badge(Form.Everyday, spec.look.icon, Tones.mint) },
                         trailing = { when (o) { null -> Symbol(D.drawable.ic_hourglass_empty); StepOutcome.Done -> Symbol(D.drawable.ic_check, tint = Tagalong.colors.primary); StepOutcome.OpenedPage -> Symbol(D.drawable.ic_open_in_new); StepOutcome.Unconfirmed -> Symbol(D.drawable.ic_send); else -> Symbol(D.drawable.ic_warning, tint = Tagalong.colors.error) } })
                 }

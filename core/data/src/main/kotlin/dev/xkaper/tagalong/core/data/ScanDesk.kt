@@ -8,6 +8,7 @@ import dev.xkaper.tagalong.core.nfc.TagLostException
 import dev.xkaper.tagalong.core.nfc.TagOperations
 import dev.xkaper.tagalong.core.nfc.TagProblemException
 import dev.xkaper.tagalong.core.nfc.TagRefusedException
+import dev.xkaper.tagalong.core.nfc.TagSession
 import dev.xkaper.tagalong.core.nfc.TagSnapshot
 import dev.xkaper.tagalong.core.nfc.TagWorkbench
 import kotlinx.coroutines.CancellationException
@@ -41,10 +42,17 @@ class ScanDesk(private val workbench: TagWorkbench, private val library: Library
 
     init { workbench.idleJob = { readJob() } }
 
-    fun readJob() = TagJob(JobKind.Read) { ops, session ->
-        val known = passwordFor(session.identity.uid)
-        val keys = if (session.classic != null) secrets.keyValues() else emptyList()
-        ops.read(known, keys).also { onRead(it); typedPassword = null }
+    fun readJob() = TagJob(JobKind.Read) { ops, session -> read(ops, session).also { onRead(it); typedPassword = null } }
+
+    private suspend fun read(ops: TagOperations, session: TagSession) =
+        ops.read(passwordFor(session.identity.uid), if (session.classic != null) secrets.keyValues() else emptyList())
+
+    /**
+     * Does what follows every scan (history, saving, webhook) for a tag whose task runs without the app on screen.
+     * The open tag stays as it is. A tag that leaves too early is not noted, because its task already has what it needs.
+     */
+    suspend fun noteTap(session: TagSession) {
+        try { file(read(TagOperations(session), session)) } catch (e: CancellationException) { throw e } catch (_: Exception) { } finally { session.close() }
     }
 
     fun show(snapshot: TagSnapshot, name: String, savedId: Long?) { _current.value = CurrentTag(snapshot, name, savedId) }
@@ -58,7 +66,9 @@ class ScanDesk(private val workbench: TagWorkbench, private val library: Library
     fun rename(name: String) = _current.update { it?.copy(name = name) }
     fun clear() { _current.value = null }
 
-    private suspend fun onRead(snapshot: TagSnapshot) {
+    private suspend fun onRead(snapshot: TagSnapshot) { _current.value = file(snapshot) }
+
+    private suspend fun file(snapshot: TagSnapshot): CurrentTag {
         val s = settings.now()
         val old = library.tagFor(snapshot.uid)
         val savedId = if (s.scanMode != ScanMode.Read) library.save(snapshot) else old?.id
@@ -66,7 +76,7 @@ class ScanDesk(private val workbench: TagWorkbench, private val library: Library
         if (s.keepScans) library.remember(HistoryAction.Read, snapshot)
         if (s.webhookOn && WebRequest.isAllowed(s.webhookUrl)) webhooks.enqueue(WebRequest.forScan(s.webhookUrl, s.webhookMethod, snapshot))
         if (s.scanMode == ScanMode.Many) streak.update { it + 1 }
-        _current.value = CurrentTag(snapshot, name, savedId)
+        return CurrentTag(snapshot, name, savedId)
     }
 
     /** After a tag changed: note it, and keep a saved copy up to date. */
