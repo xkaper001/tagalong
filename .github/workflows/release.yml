@@ -18,9 +18,10 @@ env:
   BUNDLE: app/build/outputs/bundle/playRelease/app-play-release.aab
 
 jobs:
-  release:
+  # Named like the jobs in ci.yml, because the saved downloads are kept per job name.
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check that the tag matches tagalong.version
@@ -37,6 +38,17 @@ jobs:
         with: { cache-read-only: true }
       - name: Run all tests
         run: eval "./gradlew $GRADLE_ARGS :core:ndef:test :core:chips:test :core:tasks:test testDebugUnitTest :app:testFullDebugUnitTest"
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { cache-read-only: true }
       - name: Build the signed bundle
         env:
           UPLOAD_KEY_BASE64: ${{ secrets.UPLOAD_KEY_BASE64 }}
@@ -54,11 +66,19 @@ jobs:
       - name: Keep the bundle and the map of shortened names
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tagalong-${{ github.ref_name }}
+          name: tagalong
           path: |
             ${{ env.BUNDLE }}
             app/build/outputs/mapping/playRelease/mapping.txt
           retention-days: 90
+
+  publish:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: tagalong, path: app/build/outputs }
       - name: Upload to internal testing
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
