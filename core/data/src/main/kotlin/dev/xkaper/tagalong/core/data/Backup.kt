@@ -61,7 +61,7 @@ object Redact {
 @Serializable private data class BDump(val name: String, val data: String)
 @Serializable private data class BKey(val label: String, val keyB: Boolean, val sectors: List<Int>, val key: String)
 @Serializable private data class BackupFile(
-    val format: String = FORMAT, val version: Int = 1, val groups: List<String> = emptyList(), val tags: List<BTag> = emptyList(), val cards: List<BCard> = emptyList(),
+    val format: String? = null, val version: Int = 1, val groups: List<String> = emptyList(), val tags: List<BTag> = emptyList(), val cards: List<BCard> = emptyList(),
     val tasks: List<String> = emptyList(), val dumps: List<BDump> = emptyList(), val keys: List<BKey> = emptyList(), val passwords: Map<String, String> = emptyMap(),
 )
 private const val FORMAT = "tagalong-backup"
@@ -95,7 +95,7 @@ class Backup(private val dao: LibraryDao, private val vault: Vault, private val 
         }
         val keys = if (full) secrets.keys.first().mapNotNull { k -> secrets.reveal(k.id)?.let { BKey(k.label, k.keyB, k.sectors.toList(), it.toHex()) } } else emptyList()
         val passwords = if (full) dao.passwords().mapNotNull { r -> vault.open(r.sealed)?.let { r.uid to it.toHex() } }.toMap() else emptyMap()
-        val plain = json.encodeToString(BackupFile.serializer(), BackupFile(groups = groups.map { it.name }, tags = tags, cards = cards, tasks = tasks, dumps = dumps, keys = keys, passwords = passwords)).encodeToByteArray()
+        val plain = json.encodeToString(BackupFile.serializer(), BackupFile(FORMAT, groups = groups.map { it.name }, tags = tags, cards = cards, tasks = tasks, dumps = dumps, keys = keys, passwords = passwords)).encodeToByteArray()
         BackupResult(if (secretsPassword != null) MAGIC + PasswordBox.seal(plain, secretsPassword) else plain, leftOut)
     }
 
@@ -106,7 +106,7 @@ class Backup(private val dao: LibraryDao, private val vault: Vault, private val 
             if (password.isNullOrEmpty()) return@withContext ImportResult.NeedsPassword
             PasswordBox.open(bytes.copyOfRange(MAGIC.size, bytes.size), password) ?: return@withContext ImportResult.WrongPassword
         } else bytes
-        val file = runCatching { json.decodeFromString(BackupFile.serializer(), plain.decodeToString()) }.getOrNull()?.takeIf { it.format == FORMAT && it.version == 1 } ?: return@withContext ImportResult.NotABackup
+        val file = runCatching { json.decodeFromString(BackupFile.serializer(), plain.decodeToString()) }.getOrNull()?.takeIf { it.version == 1 && (it.format == FORMAT || it.format == null && (locked || it.looksLikeOurs())) } ?: return@withContext ImportResult.NotABackup
         val known = dao.groups().first().associate { it.name to it.id }.toMutableMap()
         (file.groups + file.tags.mapNotNull { it.group }).distinct().forEach { g -> if (g !in known) known[g] = library.addGroup(g) }
         file.tags.forEach { t ->
@@ -127,6 +127,9 @@ class Backup(private val dao: LibraryDao, private val vault: Vault, private val 
         file.passwords.forEach { (uid, p) -> val u = uid.hexToBytesOrNull(); val v = p.hexToBytesOrNull(); if (u != null && v?.size == 4) secrets.rememberPassword(u, v) }
         ImportResult.Done(file.tags.size, cards, tasks, dumps)
     }
+
+    /** Backups made before 1.0.0 was finished do not say what they are. Those have to hold something only this app writes. */
+    private fun BackupFile.looksLikeOurs() = tags.isNotEmpty() || cards.isNotEmpty() || dumps.isNotEmpty() || tasks.any { TaskJson.decode(it) != null }
 
     /** A plain backup lacks passwords, so content is compared without them. */
     private suspend fun hasCopy(s: TagSnapshot, name: String) = dao.keptCopies(s.uid.toHex()).any { r ->

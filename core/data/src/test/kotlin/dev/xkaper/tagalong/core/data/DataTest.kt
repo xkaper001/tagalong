@@ -148,6 +148,19 @@ class DataTest {
     private fun touch(tag: FakeTag) = TagOperations(FakeTagSession(tag, look = FakeLook.Unnamed))
     private fun plainTag() = FakeTag(ChipModel.Ntag213, "536C93CD530001".hexToBytesOrNull()!!)
 
+    @Test fun `a backup says what it is and other files are refused`() = runBlocking {
+        library.save(snapshot(drafts = arrayOf(wifi)), "Sticker")
+        val text = backup.export(null).bytes.decodeToString()
+        assertTrue(text, "\"format\":\"tagalong-backup\"" in text)
+        db.clearAllTables()
+        for (other in listOf("{}", """{"name":"some-package","version":1}""", """{"tasks":["buy milk"],"groups":["home"]}""", text.replace("tagalong-backup", "other-backup")))
+            assertEquals(other, ImportResult.NotABackup, backup.import(other.encodeToByteArray(), null))
+        assertEquals(0, library.groups.first().size)
+        // Files from before the format was written still restore.
+        val old = text.replace("\"format\":\"tagalong-backup\",", ""); assertNotEquals(text, old)
+        assertEquals(ImportResult.Done(1, 0, 0, 0), backup.import(old.encodeToByteArray(), null))
+    }
+
     @Test fun `a kept copy survives the erase and everything after it`() = runBlocking {
         for (savedBefore in listOf(false, true)) {
             db.clearAllTables()
