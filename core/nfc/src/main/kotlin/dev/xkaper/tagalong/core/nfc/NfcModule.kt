@@ -15,7 +15,10 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object NfcModule {
     @Provides @Singleton
-    fun workbench() = TagWorkbench(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+    fun workbench() = TagWorkbench(CoroutineScope(SupervisorJob() + Dispatchers.Default), restMillis = REST_MILLIS)
+
+    /** A bit more than the 1.4 seconds measured, and less than it takes to read a message, lift the tag and touch again. */
+    const val REST_MILLIS = 2_000L
 
     @Provides @Singleton
     fun controller(@ApplicationContext context: Context, workbench: TagWorkbench) = NfcController(context, workbench)

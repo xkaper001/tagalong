@@ -297,6 +297,73 @@ class TagOperationsTest {
         bench.cancel(); assertEquals(BenchState.Idle, bench.state.value)
     }
 
+    /** A workbench with a clock the test moves by hand. */
+    private inner class Bench(scope: kotlinx.coroutines.test.TestScope) {
+        var time = 0L
+        var reads = 0
+        val bench = TagWorkbench(CoroutineScope(StandardTestDispatcher(scope.testScheduler)), now = { 1 }, restMillis = NfcModule.REST_MILLIS, clock = { time })
+        val settle = { scope.advanceUntilIdle() }
+        val state get() = bench.state.value
+        init { bench.idleJob = { TagJob(JobKind.Read) { o, _ -> reads++; o.read() } } }
+        fun report(tag: FakeTag, at: Long) { time = at; bench.onTag(FakeTagSession(tag)); settle() }
+        fun write(records: List<NdefRecord>) = TagJob(JobKind.Write, writes = true) { o, _ -> writes++; o.write(records) }.also(bench::start)
+        var writes = 0
+    }
+
+    @Test fun `a new touch after a failed check writes again`() = runTest {
+        val b = Bench(this); val tag = studio().also { it.corruptsWrites = true }
+        val job = b.write(text)
+        b.report(tag, 0)
+        assertEquals(Problem.CheckFailed, (b.state as BenchState.Failed).problem)
+        tag.corruptsWrites = false
+        b.report(tag, 5_000)
+        assertSame(job, (b.state as BenchState.Done).job); assertEquals(2, b.writes); assertEquals(0, b.reads)
+        assertEquals(text, ops(tag).read().records)
+    }
+
+    @Test fun `a tag that stays on the phone is not written again and again`() = runTest {
+        val b = Bench(this); val tag = studio().also { it.corruptsWrites = true }
+        b.write(text); b.report(tag, 0)
+        val failed = b.state
+        for (i in 1L..20) b.report(tag, i * 1_400)
+        assertSame("the message stays", failed, b.state); assertEquals(1, b.writes); assertEquals(0, b.reads)
+        // Lifted for longer than the rest, then touched again.
+        b.report(tag, 20 * 1_400 + NfcModule.REST_MILLIS)
+        assertEquals(2, b.writes)
+        // Try again does not wait.
+        b.bench.retry(); b.report(tag, b.time + 100); assertEquals(3, b.writes)
+    }
+
+    @Test fun `only the failed tag is written again`() = runTest {
+        val b = Bench(this); val tag = studio().also { it.corruptsWrites = true }
+        b.write(text); b.report(tag, 0)
+        val other = FakeTag(ChipModel.Ntag215, "04E10CDA993C80".hexToBytesOrNull()!!)
+        b.report(other, 100)
+        assertEquals(1, b.writes); assertEquals(1, b.reads); assertTrue(ops(other).read().blank)
+    }
+
+    @Test fun `failures that promise nothing are not written again`() = runTest {
+        val b = Bench(this); val small = FakeTag(ChipModel.Ntag213, uid)
+        b.write(words(400)); b.report(small, 0)
+        assertEquals(Problem.TooLarge, (b.state as BenchState.Failed).problem)
+        b.report(small, 5_000)
+        assertEquals(1, b.writes); assertEquals(1, b.reads)
+        val job = TagJob(JobKind.Write, writes = true) { _, _ -> null }
+        assertTrue(BenchState.Failed(job, Problem.Refused, true).repeatsOnTouch); assertFalse(BenchState.Failed(job, Problem.Refused, false).repeatsOnTouch)
+        assertFalse(BenchState.Failed(job, Problem.Locked, true).repeatsOnTouch); assertFalse(BenchState.Failed(TagJob(JobKind.Read) { _, _ -> null }, Problem.CheckFailed, true).repeatsOnTouch)
+    }
+
+    @Test fun `a freshly written tag is not read while it is still there`() = runTest {
+        val b = Bench(this); val tag = studio()
+        b.write(text); b.report(tag, 0); b.report(tag, 1_400)
+        assertTrue(b.state is BenchState.Done); assertEquals(0, b.reads)
+        // Closing the result does not wake it either.
+        b.bench.cancel(); b.report(tag, 2_800)
+        assertEquals(BenchState.Idle, b.state); assertEquals(0, b.reads)
+        b.report(tag, 6_000); assertEquals(1, b.reads)
+        b.report(tag, 7_400); assertEquals("reading rests too", 1, b.reads)
+    }
+
     @Test fun `phone as a tag answers like a type 4 tag`() {
         val message = NdefCodec.encode(List(3) { TextRecord.encode("card $it ".repeat(30)) })
         val e = Type4Emulator(message)
