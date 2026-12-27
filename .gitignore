@@ -8,3 +8,4 @@ keystore.properties
 .idea/
 captures/
 screenshots/
+*.DS_Store
