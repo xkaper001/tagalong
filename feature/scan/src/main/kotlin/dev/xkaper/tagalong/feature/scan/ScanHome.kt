@@ -68,12 +68,14 @@ fun ScanScreen(ui: ScanUi, onMode: (ScanMode) -> Unit = {}, onScan: () -> Unit =
         Box(Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth()) {
                 Headline(stringResource(when (ui.nfc) { NfcStatus.On -> R.string.tap_a_tag; NfcStatus.Off -> R.string.scan_nfc_is_off; NfcStatus.Missing -> R.string.no_nfc }), Modifier.padding(start = 4.dp), size = 68.sp)
+                // Above the drawing, so the bar never covers the one button that helps.
+                if (ui.nfc == NfcStatus.Off) { Spacer(Modifier.height(12.dp)); NfcOffNote(); Spacer(Modifier.height(8.dp)) }
                 Box(Modifier.fillMaxWidth().padding(top = 4.dp), Alignment.Center) { ScanButton(ready, onScan) }
             }
             if (ready) Badge(Form.Moment, D.drawable.ic_nfc, Tones.pink, Modifier.align(Alignment.TopEnd).padding(top = 112.dp, end = 8.dp), size = 66.dp, iconSize = 28.dp)
         }
         when (ui.nfc) {
-            NfcStatus.Off -> NfcOffNote()
+            NfcStatus.Off -> Unit
             NfcStatus.Missing -> Note(stringResource(R.string.no_nfc_text))
             NfcStatus.On -> {
                 ConnectedButtons(listOf(stringResource(R.string.mode_read), stringResource(R.string.mode_save), stringResource(R.string.mode_many)), ui.mode.ordinal, { onMode(ScanMode.entries[it]) })

@@ -31,6 +31,7 @@ import dev.xkaper.tagalong.feature.tasks.*
 import dev.xkaper.tagalong.feature.tools.*
 import dev.xkaper.tagalong.feature.write.*
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -194,6 +195,21 @@ class WideScreensTest : Screens() {
         }
         rule.onNodeWithText("Kept tags").assertIsDisplayed()
         rule.onNodeWithText("Protect").assertIsDisplayed()
+    }
+}
+
+/** The phone of the first test: 1272 x 2800 pixels at 560 dpi. Its status bar and gesture bar take room as well. */
+@Config(qualifiers = "w363dp-h800dp-560dpi") class PhoneScreensTest : Screens() {
+    @Test fun `turn on NFC is in full view without scrolling`() {
+        rule.setContent { CompositionLocalProvider(LocalReduceMotion provides true) { TagalongTheme {
+            Box(Modifier.fillMaxSize().padding(top = 40.dp, bottom = 24.dp).testTag("page")) {
+                CompositionLocalProvider(LocalBarSpace provides BarHeight) { ScanScreen(ScanUi(nfc = NfcStatus.Off, last = LastScan(1, "Studio guest sticker", RecordType.Wifi, Sample.at(10, 42)))) }
+                ShapeShifterBar(MainTab.Scan, {}, Modifier.align(Alignment.BottomCenter))
+            }
+        } } }
+        val button = rule.onNodeWithText("Turn on NFC").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val page = rule.onNodeWithTag("page").getUnclippedBoundsInRoot()
+        assertTrue("${button.bottom} against ${page.bottom - BarHeight}", button.bottom <= page.bottom - BarHeight)
     }
 }
 
