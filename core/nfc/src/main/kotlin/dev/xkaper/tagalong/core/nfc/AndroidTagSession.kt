@@ -55,11 +55,17 @@ class AndroidTagSession(private val tag: Tag, private val io: CoroutineDispatche
     private val rawTech: TagTechnology? = IsoDep.get(tag) ?: NfcA.get(tag) ?: NfcV.get(tag) ?: NfcF.get(tag) ?: NfcB.get(tag)
     private var open: TagTechnology? = null
 
-    override val maxTransceive: Int = when (val t = rawTech) {
+    override val maxTransceive: Int = ifCurrent(253) { when (val t = rawTech) {
         is NfcA -> t.maxTransceiveLength; is IsoDep -> t.maxTransceiveLength; is NfcV -> t.maxTransceiveLength
         is NfcF -> t.maxTransceiveLength; is NfcB -> t.maxTransceiveLength; else -> 253
-    }
+    } }
     override val felicaSystemCode: Int? = NfcF.get(tag)?.systemCode?.takeIf { it.size == 2 }?.let { (it[0].u() shl 8) or it[1].u() }
+
+    /**
+     * These questions go to the NFC service, which refuses them once the tag has left or was touched again, for example
+     * while the user picked an app. This session must still open then: its first command reports the tag as lost.
+     */
+    private inline fun <T> ifCurrent(otherwise: T, ask: () -> T): T = try { ask() } catch (_: SecurityException) { otherwise }
 
     private fun use(tech: TagTechnology) {
         if (open === tech && tech.isConnected) return
@@ -124,7 +130,7 @@ class AndroidTagSession(private val tag: Tag, private val io: CoroutineDispatche
         override val formatted = ndef != null
         override val maxSize = ndef?.maxSize ?: 0
         override val writable = ndef?.isWritable ?: true
-        override val canLock = ndef?.canMakeReadOnly() ?: false
+        override val canLock = ifCurrent(false) { ndef?.canMakeReadOnly() ?: false }
 
         override val foundSize = ndef?.cachedNdefMessage?.byteArrayLength
 

@@ -81,6 +81,8 @@ class NfcController(private val context: Context, private val workbench: TagWork
     /** A tag that opened the app from outside. */
     fun onIntent(intent: Intent): Boolean {
         if (intent.action !in setOf(NfcAdapter.ACTION_NDEF_DISCOVERED, NfcAdapter.ACTION_TECH_DISCOVERED, NfcAdapter.ACTION_TAG_DISCOVERED)) return false
+        // Opened again from the recent apps: Android repeats the old intent, but that tag is long gone.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return false
         val tag = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(NfcAdapter.EXTRA_TAG, Tag::class.java)
         else @Suppress("DEPRECATION") intent.getParcelableExtra(NfcAdapter.EXTRA_TAG)
         workbench.onTag(AndroidTagSession(tag ?: return false))
