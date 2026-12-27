@@ -161,6 +161,15 @@ class DataTest {
         assertEquals(ImportResult.Done(1, 0, 0, 0), backup.import(old.encodeToByteArray(), null))
     }
 
+    @Test fun `a corrected password wins over the one the form started with`() = runBlocking {
+        val uid = plainTag().uid; val desk = desk(); val saved = "abcd".encodeToByteArray(); val wrong = "nope".encodeToByteArray(); val right = "good".encodeToByteArray()
+        secrets.rememberPassword(uid, saved)
+        assertArrayEquals(saved, desk.passwordFor(uid)); assertArrayEquals(wrong, desk.passwordFor(uid, wrong))
+        // The tag refused it and the user typed another one. The retry runs the same job, form and all.
+        desk.typedPassword = right
+        assertArrayEquals(right, desk.passwordFor(uid, wrong))
+    }
+
     @Test fun `a kept copy survives the erase and everything after it`() = runBlocking {
         for (savedBefore in listOf(false, true)) {
             db.clearAllTables()

@@ -67,7 +67,7 @@ class ProtectViewModel @Inject constructor(bench: TagWorkbench, private val desk
         val u = ui.value; val new = TagPassword.parse(u.password) ?: return
         begin(TagJob(JobKind.SetPassword, writes = true) { ops, session ->
             val uid = session.identity.uid
-            val old = TagPassword.parse(u.current) ?: desk.passwordFor(uid)
+            val old = desk.passwordFor(uid, TagPassword.parse(u.current))
             val pack = ByteArray(2).also(java.security.SecureRandom()::nextBytes)
             // Kept before the write, so a tag that leaves halfway never holds a password nobody knows.
             secrets.rememberPassword(uid, new)
@@ -82,7 +82,7 @@ class ProtectViewModel @Inject constructor(bench: TagWorkbench, private val desk
         val u = ui.value
         begin(TagJob(JobKind.RemovePassword, writes = true) { ops, session ->
             val uid = session.identity.uid
-            val now = TagPassword.parse(u.current) ?: desk.passwordFor(uid) ?: throw TagProblemException(Problem.PasswordNeeded)
+            val now = desk.passwordFor(uid, TagPassword.parse(u.current)) ?: throw TagProblemException(Problem.PasswordNeeded)
             ops.removePassword(now)
             secrets.forgetPassword(uid); state.update { it.copy(current = "") }
             desk.note(HistoryAction.Unlock, ops, uid)

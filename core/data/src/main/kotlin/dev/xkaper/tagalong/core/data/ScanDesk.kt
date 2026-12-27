@@ -33,7 +33,11 @@ class ScanDesk(private val workbench: TagWorkbench, private val library: Library
     /** A password the user just typed for the tag at hand. Never stored here, only used for the next touch. */
     @Volatile var typedPassword: ByteArray? = null
 
-    suspend fun passwordFor(uid: ByteArray): ByteArray? = typedPassword ?: secrets.passwordFor(uid)
+    /**
+     * The password to try next. One typed after a refusal comes before [entered], the one a form started the job with,
+     * because a retry runs the same job again.
+     */
+    suspend fun passwordFor(uid: ByteArray, entered: ByteArray? = null): ByteArray? = typedPassword ?: entered ?: secrets.passwordFor(uid)
 
     init { workbench.idleJob = { readJob() } }
 
