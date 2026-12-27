@@ -112,6 +112,8 @@ object Sample {
         "ChipCheck" to Shot(930) { ChipCheckScreen(InspectUi(CurrentTag(snapshot.copy(uid = GENUINE_UID.hexToBytesOrNull()!!, signature = GENUINE_SIGNATURE.hexToBytesOrNull()), "Sticker"))) },
         "ChipCheckNoMatch" to Shot(930) { ChipCheckScreen(inspect) },
         "TapCounter" to Shot(844) { TapCounterScreen(inspect) },
+        "ChipCheckOther" to Shot(844) { ChipCheckScreen(InspectUi(CurrentTag(snapshot.copy(chip = ChipModel.Ntag213Compatible, signature = null), "Sticker"))) },
+        "CopyFailed" to Shot(844) { TouchScreen(TouchUi.Trouble(JobKind.Erase, Problem.CopyFailed, false, 0)) },
         "TapCounterOff" to Shot(844) { TapCounterScreen(InspectUi(tag.copy(snapshot = snapshot.copy(taps = null)))) },
         "SaveDump" to Shot(844) { SaveDumpScreen(SaveDumpUi(tag)) },
         "Restore" to Shot(880) { RestoreScreen(RestoreUi(dumps, dumps[0], dump, snapshot)) },

@@ -3,6 +3,7 @@ package dev.xkaper.tagalong.app
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import dev.xkaper.tagalong.core.chips.ChipModel
+import dev.xkaper.tagalong.core.data.*
 import dev.xkaper.tagalong.core.ndef.*
 import dev.xkaper.tagalong.core.nfc.*
 import dev.xkaper.tagalong.core.tasks.*
@@ -73,7 +74,7 @@ class AppFlowTest {
         fun content(t: FakeTag): List<NdefRecord> = NdefCodec.parse(t.memory.copyOfRange(18, 18 + t.memory[17].toUByte().toInt()))
     }
 
-    private fun touch(t: FakeTag, loseAfter: Int = Int.MAX_VALUE) = rule.runOnUiThread { rule.activity.bench.onTag(FakeTagSession(t, loseAfter)) }
+    private fun touch(t: FakeTag, loseAfter: Int = Int.MAX_VALUE, look: FakeLook = FakeLook.Named) = rule.runOnUiThread { rule.activity.bench.onTag(FakeTagSession(t, loseAfter, look = look)) }
     private fun see(text: String) = try { rule.waitUntilAtLeastOneExists(hasText(text, substring = true) or hasContentDescription(text, substring = true), 10_000) } catch (e: ComposeTimeoutException) {
         val seen = rule.onAllNodes(isRoot()).fetchSemanticsNodes().flatMap { r -> ArrayList<String>().also { l -> fun walk(n: androidx.compose.ui.semantics.SemanticsNode) { l += n.config.filter { it.key.name in setOf("Text", "ContentDescription") }.map { it.value.toString() }; n.children.forEach(::walk) }; walk(r) } }
         throw AssertionError("\"$text\" is missing. On screen: $seen", e)
@@ -108,6 +109,37 @@ class AppFlowTest {
         rule.waitUntil(10_000) { rule.activity.bench.state.value is BenchState.Done }
         assertTrue(content(t).isEmpty())
         press("Done"); see("it clean")
+    }
+
+    @Test fun `the copy kept before an erase shows the old content, also for a saved tag`() {
+        val t = tag(Draft.of(RecordType.Text, FieldId.Text to "Hello tag two"), chip = ChipModel.Ntag213, n = 9)
+        val library = rule.activity.desk.let { d -> ScanDesk::class.java.getDeclaredField("library").apply { isAccessible = true }.get(d) as Library }
+        kotlinx.coroutines.runBlocking { library.save(TagOperations(FakeTagSession(t, look = FakeLook.Unnamed)).read(), "Mine") }
+        press("Tools"); press("Erase"); press("Erase tag"); see("Erase this tag?"); rule.onAllNodes(hasText("Erase tag") and hasClickAction()).onLast().performClick()
+        rule.waitUntil(10_000) { rule.activity.bench.state.value is BenchState.Waiting }
+        touch(t, look = FakeLook.Unnamed); rule.waitUntil(10_000) { rule.activity.bench.state.value is BenchState.Done }
+        assertTrue(content(t).isEmpty())
+        press("Done"); press("Back"); press("Library"); press("a tag, before erasing"); see("Hello tag two")
+    }
+
+    @Test fun `write many counts a tag that Android reads back wrong`() {
+        rule.runOnUiThread { rule.activity.desk.edit { it.copy(drafts = listOf(link)) } }
+        press("Tools"); press("Write many"); press("Start"); see("0 written"); press("Write tag 1")
+        rule.waitUntil(10_000) { rule.activity.bench.state.value is BenchState.Waiting }
+        touch(tag(chip = ChipModel.Ntag213, n = 7), look = FakeLook.Unnamed); see("1 written"); press("Write tag 2")
+        rule.waitUntil(10_000) { rule.activity.bench.state.value is BenchState.Waiting }
+        touch(tag(chip = ChipModel.Ntag213, n = 8), look = FakeLook.OtherType); see("2 written")
+    }
+
+    @Test fun `a task that was just written does not run while its tag is still there`() {
+        val json = TaskJson.encode(TaskDef("mine", "Bedtime", listOf(Step.Action("volume_media", mapOf("level" to "10")))))
+        val t = tag(n = 6)
+        rule.runOnUiThread { rule.activity.desk.edit { Build(listOf(Draft.of(RecordType.Task, FieldId.TaskJson to json))) } }
+        rule.runOnUiThread { rule.activity.bench.start(TagJob(JobKind.Write, writes = true) { ops, _ -> ops.write(listOf(RecordCodec.encode(Draft.of(RecordType.Task, FieldId.TaskJson to json)))) }) }
+        touch(t); rule.waitUntil(10_000) { rule.activity.bench.state.value is BenchState.Done }
+        val done = rule.activity.bench.state.value
+        repeat(3) { touch(t); rule.waitForIdle(); assertSame(done, rule.activity.bench.state.value) }
+        rule.onNodeWithText("Bedtime").assertDoesNotExist()
     }
 
     @Test fun `copy counts each tag once and keeps the serial number`() {
