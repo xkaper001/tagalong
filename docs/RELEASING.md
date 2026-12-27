@@ -27,10 +27,8 @@ To test the building and signing without releasing anything, start the Release w
 
 `.github/workflows/ci.yml` runs the tests and both release builds on every push to `main` and every pull request.
 
-## Before the app is public
-Version 1.0.0 (10000) was uploaded by hand on 27 December 2026, because Google's upload service only accepts an app that already has a build.
-
-Until the app has been published once, Google only takes drafts, and you roll each one out in Play Console. After that, set the repository variable `PLAY_STATUS` to `completed`, so uploads reach your testers at once.
+## Drafts
+Google approved the app for closed testing on 27 December 2026, so the repository variable `PLAY_STATUS` is `completed` and uploads go to review at once. Set it to `draft` to roll each one out by hand in Play Console instead.
 
 ## Secrets on GitHub
 | Name | What |
