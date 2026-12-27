@@ -34,6 +34,45 @@ class TagOperationsTest {
         }
     }
 
+    /** The blank tag from the first phone test, page by page as it answered. */
+    private fun measured() = FakeTag(ChipModel.Ntag213Compatible, "536C93CD530001".hexToBytesOrNull()!!).also { t ->
+        "536C9324CD5300019F480000E11012000103A00C340300FE".hexToBytesOrNull()!!.copyInto(t.memory)
+        "000000BD040000FF00050000".hexToBytesOrNull()!!.copyInto(t.memory, 0x28 * 4)
+    }
+
+    @Test fun `the simulated compatible tag answers like the real one`() {
+        fun ask(command: String) = measured().answer(command.hexToBytesOrNull()!!)?.toHex()
+        assertEquals("0053040201000F03", ask("60"))
+        assertEquals("536C9324CD5300019F480000E1101200", ask("3000"))
+        assertEquals("040000FF000500000000000000000000", ask("3029"))
+        assertEquals("00".repeat(32), ask("3C00")); assertNull(ask("3902"))
+        assertEquals(360, ask("3A002C")!!.length)
+    }
+
+    @Test fun `a compatible tag can be read, written, dumped, protected and counted`() = runTest {
+        val tag = measured()
+        val blank = ops(tag).read()
+        assertEquals(ChipModel.Ntag213Compatible, blank.chip); assertEquals(144, blank.capacity); assertEquals(Access.Open, blank.access)
+        assertTrue(blank.blank); assertEquals(180, blank.dump!!.memory.size); assertNull("not an NXP signature", blank.signature); assertNull(blank.taps)
+        ops(tag).write(text)
+        assertEquals(text, ops(tag).read().records)
+        assertEquals("the factory block stays", "0103A00C34", tag.memory.copyOfRange(16, 21).toHex())
+        ops(tag).setPassword(frog, pack, 4, hideContent = false, stopAfterTries = 0, oldPassword = null)
+        assertEquals(Problem.PasswordNeeded, problem { ops(tag).erase() })
+        ops(tag).removePassword(frog)
+        ops(tag).enableCounter()
+        assertNotNull(ops(tag).read().taps)
+        // Saved and opened again, also by the page map of its NXP twin.
+        val saved = ops(tag).read().store().restore()
+        assertEquals(ChipModel.Ntag213Compatible, saved.chip)
+        val twin = FakeTag(ChipModel.Ntag213, uid)
+        ops(twin).restore(saved.dump!!)
+        assertEquals(text, ops(twin).read().records)
+        ops(tag).wipe(); ops(tag).restore(ops(twin).read().dump!!)
+        assertEquals(text, ops(tag).read().records)
+        assertEquals(ChipModel.Unknown, saved.store().copy(chip = "Unknown", memory = null).restore().chip)
+    }
+
     @Test fun `every record type survives a write and read back on every NTAG that fits`() = runTest {
         val drafts = RecordType.entries.map { t ->
             t.fields.fold(Draft.blank(t)) { d, f -> d.with(f.id, d[f.id].ifEmpty { value(t, f) }) }

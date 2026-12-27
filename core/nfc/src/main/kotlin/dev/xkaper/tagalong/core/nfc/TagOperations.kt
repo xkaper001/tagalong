@@ -440,7 +440,7 @@ class TagOperations(
 
         /** NFC Forum Type 2 Tag: magic E1, version 1.0, size in units of 8 bytes, open access. NTAG21x values are data sheet table 4. */
         fun capabilityContainer(chip: ChipModel): ByteArray {
-            val size = when (chip) { ChipModel.Ntag215 -> 0x3E; ChipModel.Ntag216 -> 0x6D; else -> chip.layout!!.userBytes / 8 }
+            val size = when (chip.original) { ChipModel.Ntag215 -> 0x3E; ChipModel.Ntag216 -> 0x6D; else -> chip.layout!!.userBytes / 8 }
             return byteArrayOf(0xE1.toByte(), 0x10, size.toByte(), 0)
         }
     }

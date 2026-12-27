@@ -74,7 +74,7 @@
     <string name="more_tags">One more</string>
     <string name="same_tag">That tag already has this content. Use the next one.</string>
     <string name="serial_stays">Each copy keeps its own factory serial number.</string>
-    <string name="serial_stays_memory">Copies the data pages to tags with the same chip. Each copy keeps its own factory serial number, and locks and passwords do not copy.</string>
+    <string name="serial_stays_memory">Copies the data pages to tags with the same chip, or one that is compatible with it. Each copy keeps its own factory serial number, and locks and passwords do not copy.</string>
     <string name="no_memory_copy">All memory works for NTAG and Ultralight chips only. Copy the records instead.</string>
     <string name="hidden_memory">Some pages of this tag are hidden behind a password, so its memory is not complete. Copy the records instead.</string>
     <string name="nothing_to_copy">This tag has no records to copy.</string>
@@ -176,7 +176,7 @@
     <string name="chip">Chip</string>
     <string name="signature">Signature</string>
     <string name="signature_text">32 bytes, read from the chip</string>
-    <string name="signature_none">None on this chip</string>
+    <string name="signature_none">None this app can check</string>
     <string name="maker_only">This shows who made the chip, not who wrote the records on it.</string>
     <string name="check_another">Check another tag</string>
     <string name="tap_counter">Tap counter</string>
@@ -186,8 +186,8 @@
     <string name="counter_off">The counter is off</string>
     <string name="counter_off_text">This chip can count, but nobody switched it on. It starts counting from now.</string>
     <string name="switch_on">Switch it on</string>
-    <string name="no_counter">No counter here</string>
-    <string name="no_counter_text">This chip cannot count its reads.</string>
+    <string name="no_counter">No counter found</string>
+    <string name="no_counter_text">This app knows no tap counter on this chip. NTAG213, 215 and 216 have one, and chips compatible with them.</string>
     <string name="counter_text">The chip counts once each time a phone reads it, and only while its counter is on. Nobody can set the number or turn it back, this app included.</string>
     <string name="save_a_dump">Save a dump</string>
     <string name="read_other">Read another tag</string>
@@ -196,7 +196,7 @@
     <string name="dump_what">Every byte in a file</string>
     <string name="dump_what_text">Hold a tag to your phone. Its memory can go into a file, or stay in your library to put back later.</string>
     <string name="no_dump">No memory to save</string>
-    <string name="no_dump_text">This chip shares its records, but not its memory.</string>
+    <string name="no_dump_text">This app can show the records of this chip, but not its memory.</string>
     <string name="just_read">Just read</string>
     <string name="f_bin">Plain bytes. Most tools can open it.</string>
     <string name="f_hex">Bytes as text, one page on each line.</string>
@@ -220,6 +220,7 @@
     <string name="tag_on_phone">Tag on your phone</string>
     <string name="check_tag_text">Hold the tag to your phone first. Nothing changes until you press restore.</string>
     <string name="same_chip">Same chip</string>
+    <string name="same_memory">Same memory layout</string>
     <string name="other_chip">Another chip</string>
     <string name="not_locked">Not locked</string>
     <string name="not_locked_text">Every data page can change</string>
@@ -294,7 +295,7 @@
     <string name="set_anyway">Set password</string>
     <string name="remove_text">Then anyone can write to this tag again. You need its password for that.</string>
     <string name="phone_knows">Your phone knows the password of this tag.</string>
-    <string name="no_password_chip">This chip has no password. NTAG213, 215 and 216 do.</string>
+    <string name="no_password_chip">This app can’t set a password on this chip. It can on NTAG213, 215 and 216, and chips compatible with them.</string>
     <string name="already_locked">This tag is locked for good. Nothing on it can change.</string>
     <string name="lock_text_long">Nobody can change this tag again. Not even you.</string>
     <string name="hold_to_lock">Hold to lock</string>

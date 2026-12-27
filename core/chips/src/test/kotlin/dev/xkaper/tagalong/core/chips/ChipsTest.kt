@@ -58,11 +58,26 @@ class CommandTest {
         assertEquals(ChipModel.Ntag216, ChipIdentifier.identify(a, hex("0004040201001303")))
         assertEquals(ChipModel.UltralightEv1Small, ChipIdentifier.identify(a, hex("0004030101000B03")))
         assertEquals(ChipModel.UltralightEv1Large, ChipIdentifier.identify(a, hex("0004030101000E03")))
-        assertEquals(ChipModel.Unknown, ChipIdentifier.identify(a, hex("0053040201001103")))
         assertEquals(ChipModel.Unknown, ChipIdentifier.identify(a, null))
         assertEquals(ChipModel.ClassicOrPlus, ChipIdentifier.identify(TagIdentity(hex("01020304"), setOf(Tech.NfcA), hex("0400"), 0x08), null))
         assertEquals(ChipModel.Desfire, ChipIdentifier.identify(TagIdentity(hex("04A23B1A5C6F80"), setOf(Tech.NfcA, Tech.IsoDep), hex("4403"), 0x20), hex("04010101001805")))
         assertEquals(ChipModel.Icode, ChipIdentifier.identify(TagIdentity(hex("1122334455 0104E0"), setOf(Tech.NfcV)), null))
+    }
+
+    @Test fun `chips from other makers are named compatible and never NXP`() {
+        val a = TagIdentity(hex("536C93CD530001"), setOf(Tech.NfcA, Tech.Ndef), hex("4400"), 0)
+        // The first answer was read on a phone. The other two are assumed from the same format.
+        for ((answer, chip) in listOf("0053040201000F03" to ChipModel.Ntag213Compatible, "0053040201001103" to ChipModel.Ntag215Compatible, "0053040201001303" to ChipModel.Ntag216Compatible)) {
+            assertEquals(chip, ChipIdentifier.identify(a, hex(answer)))
+            assertEquals(chip.original.label + " compatible", chip.label); assertNull(chip.maker)
+            assertEquals(chip.original.layout, chip.layout); assertTrue(chip.hasTapCounter && chip.canSetPassword); assertFalse(chip.hasSignature)
+            assertEquals(OriginalityCheck.Result.NotSupported, OriginalityCheck.verify(chip, hex("536C93CD530001"), ByteArray(32)))
+            assertTrue(chip.sharesMapWith(chip.original) && chip.original.sharesMapWith(chip))
+        }
+        assertFalse(ChipModel.Ntag213Compatible.sharesMapWith(ChipModel.Ntag215))
+        // Every other checked byte still has to match, and other sizes and families stay unknown.
+        for (bad in listOf("0153040201000F03", "0053030201000F03", "0053040202000F03", "0053040201001203", "0053040201000F04", "0053040101000B03", "0053030101000B03", "0053040201000F"))
+            assertEquals(bad, ChipModel.Unknown, ChipIdentifier.identify(a, hex(bad)))
     }
 
     @Test fun `user memory sizes match the data sheet`() {
@@ -174,6 +189,18 @@ class DumpTest {
         val writes = RestorePlan.writes(dump, ChipModel.Ntag215)!!
         assertEquals((4..129).toList(), writes.map { it.page })
         assertNull(RestorePlan.writes(dump, ChipModel.Ntag213))
+    }
+
+    @Test fun `dumps of compatible chips keep their name and fit their twin`() {
+        val pages = ByteArray(180).also { hex("536C9324CD5300019F480000E1101200").copyInto(it) }
+        val twin = Dumps.import(pages)
+        assertEquals(ChipModel.Ntag213Compatible, twin.chip)
+        for (f in Dumps.formatsFor(twin)) assertEquals(f.name, ChipModel.Ntag213Compatible, Dumps.import(Dumps.export(twin, f)).chip)
+        assertEquals("a serial number that does not add up says nothing", ChipModel.Ntag213, Dumps.import(pages.copyOf().also { it[3] = 0 }).chip)
+        assertEquals((4..39).toList(), RestorePlan.writes(twin, ChipModel.Ntag213)!!.map { it.page })
+        assertNotNull(RestorePlan.writes(TagDump(ChipModel.Ntag213, pages), ChipModel.Ntag213Compatible))
+        assertNull(RestorePlan.writes(twin, ChipModel.Ntag215Compatible)); assertNull(RestorePlan.writes(TagDump(ChipModel.Unknown, pages), ChipModel.Ntag213))
+        assertEquals(listOf(9), Comparison.pages(twin, TagDump(ChipModel.Ntag213, pages.copyOf().also { it[36] = 1 })))
     }
 
     @Test fun `comparison pairs records by type`() {

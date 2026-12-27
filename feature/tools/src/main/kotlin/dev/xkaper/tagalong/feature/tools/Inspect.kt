@@ -96,7 +96,7 @@ fun ChipCheckScreen(ui: InspectUi, onBack: () -> Unit = {}, onRead: () -> Unit =
                 ItemRow(stringResource(R.string.tools_serial), segmentShape(1, 3), subtitle = s.uidText, tone = row, leading = { RowIcon(D.drawable.ic_fingerprint) })
                 ItemRow(stringResource(R.string.signature), segmentShape(2, 3), subtitle = stringResource(if (s.signature != null) R.string.signature_text else R.string.signature_none), tone = row, leading = { RowIcon(D.drawable.ic_key) })
             }
-            Text(stringResource(R.string.maker_only), Modifier.padding(4.dp), style = Type.label)
+            if (good || bad) Text(stringResource(R.string.maker_only), Modifier.padding(4.dp), style = Type.label)
         }
     }
 }
@@ -184,7 +184,8 @@ private fun DumpCard(top: String, name: String, d: TagDump) = Card(Modifier.fill
 // Restore
 
 data class RestoreUi(val dumps: List<SavedDump> = emptyList(), val chosen: SavedDump? = null, val dump: TagDump? = null, val target: TagSnapshot? = null, val backUp: Boolean = true, val badFile: Boolean = false) {
-    val sameChip get() = target != null && dump != null && target.chip == dump.chip && dump.chip.layout != null
+    val fitsTarget get() = target != null && dump != null && target.chip.sharesMapWith(dump.chip) && dump.chip.layout != null
+    val sameChip get() = target?.chip == dump?.chip
     val open get() = target != null && target.access != Access.ReadOnly
     val fits get() = dump?.chip?.layout != null
 }
@@ -228,7 +229,7 @@ fun RestoreScreen(ui: RestoreUi, onBack: () -> Unit = {}, onFile: () -> Unit = {
     val t = ui.target; val d = ui.dump
     ToolScreen(
         stringResource(R.string.put_back_title), onBack, spacing = 10.dp, actions = { RoundButton(D.drawable.ic_folder, stringResource(R.string.open_dump), onFile) },
-        bottom = if (d == null) null else ({ if (t == null) BigButton(stringResource(R.string.check_tag), onCheck, Modifier.fillMaxWidth(), D.drawable.ic_contactless, enabled = ui.fits) else BigButton(stringResource(R.string.tools_restore), onRestore, Modifier.fillMaxWidth(), D.drawable.ic_upload, enabled = ui.sameChip && ui.open) }),
+        bottom = if (d == null) null else ({ if (t == null) BigButton(stringResource(R.string.check_tag), onCheck, Modifier.fillMaxWidth(), D.drawable.ic_contactless, enabled = ui.fits) else BigButton(stringResource(R.string.tools_restore), onRestore, Modifier.fillMaxWidth(), D.drawable.ic_upload, enabled = ui.fitsTarget && ui.open) }),
     ) {
         if (ui.badFile) Note(stringResource(R.string.bad_dump), tone = Tones.dangerSoft)
         if (d == null) {
@@ -242,7 +243,7 @@ fun RestoreScreen(ui: RestoreUi, onBack: () -> Unit = {}, onFile: () -> Unit = {
         if (t == null) Text(stringResource(R.string.check_tag_text), Modifier.padding(horizontal = 6.dp), style = Type.body, color = Tagalong.colors.onSurfaceVariant)
         else Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             @Composable fun Line(i: Int, ok: Boolean?, title: String, text: String) = ItemRow(title, segmentShape(i, 3), subtitle = text, leading = { Badge(Form.Everyday, when (ok) { true -> D.drawable.ic_check; false -> D.drawable.ic_close; null -> D.drawable.ic_warning }, when (ok) { true -> Tones.mint; false -> Tones.danger; null -> Tones.yellow }, size = 48.dp) })
-            Line(0, ui.sameChip, stringResource(if (ui.sameChip) R.string.same_chip else R.string.other_chip), t.chip.label)
+            Line(0, ui.fitsTarget, stringResource(if (!ui.fitsTarget) R.string.other_chip else if (ui.sameChip) R.string.same_chip else R.string.same_memory), t.chip.label)
             Line(1, ui.open, stringResource(if (ui.open) R.string.not_locked else R.string.is_locked), stringResource(when (t.access) { Access.ReadOnly -> R.string.is_locked_text; Access.PartlyLocked -> R.string.partly_text; Access.PasswordToRead, Access.PasswordToWrite -> R.string.password_text; else -> R.string.not_locked_text }))
             val n = t.records.size
             if (n > 0 || t.unreadableContent) Line(2, null, if (n > 0) pluralStringResource(R.plurals.old_records, n, n) else stringResource(R.string.old_data), stringResource(R.string.replaced)) else Line(2, true, stringResource(R.string.is_empty), stringResource(R.string.is_empty_text))

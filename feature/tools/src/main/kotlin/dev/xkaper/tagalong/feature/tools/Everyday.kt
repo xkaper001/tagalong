@@ -362,7 +362,7 @@ fun EraseScreen(ui: EraseUi, onBack: () -> Unit = {}, onMode: (Int) -> Unit = {}
 data class CompareUi(val left: CurrentTag? = null, val right: CurrentTag? = null, val tags: List<SavedTag> = emptyList()) {
     val records: List<Difference> get() = if (left == null || right == null) emptyList() else Comparison.records(left.snapshot.records, right.snapshot.records)
     val tapsDiffer get() = left?.snapshot?.taps != null && right?.snapshot?.taps != null && left.snapshot.taps != right.snapshot.taps
-    val pages: List<Int> get() { val l = left?.snapshot?.dump; val r = right?.snapshot?.dump; return if (l != null && r != null && l.chip == r.chip && l.unitSize == r.unitSize) Comparison.pages(l, r) else emptyList() }
+    val pages: List<Int> get() { val l = left?.snapshot?.dump; val r = right?.snapshot?.dump; return if (l != null && r != null && l.chip.sharesMapWith(r.chip) && l.unitSize == r.unitSize) Comparison.pages(l, r) else emptyList() }
     val count get() = records.count { it is Difference.Changed } + if (tapsDiffer) 1 else 0
 }
 

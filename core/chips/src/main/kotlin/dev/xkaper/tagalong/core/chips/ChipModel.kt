@@ -27,6 +27,10 @@ data class Type2Layout(
     val totalBytes get() = totalPages * 4
 }
 
+private val map213 = Type2Layout(45, 39, 40, listOf(0xFF, 0x0F, 0x3F), 41)
+private val map215 = Type2Layout(135, 129, 130, listOf(0xFF, 0x00, 0x0F), 131)
+private val map216 = Type2Layout(231, 225, 226, listOf(0xFF, 0x3F, 0x7F), 227)
+
 enum class ChipModel(
     val label: String,
     val maker: String?,
@@ -38,9 +42,17 @@ enum class ChipModel(
 ) {
     Ntag210("NTAG210", "NXP", ChipFamily.Type2, Type2Layout(20, 15, null, emptyList(), 16), hasSignature = true),
     Ntag212("NTAG212", "NXP", ChipFamily.Type2, Type2Layout(41, 35, 36, listOf(0xFF, 0x03, 0x1F), 37), hasSignature = true),
-    Ntag213("NTAG213", "NXP", ChipFamily.Type2, Type2Layout(45, 39, 40, listOf(0xFF, 0x0F, 0x3F), 41), true, true),
-    Ntag215("NTAG215", "NXP", ChipFamily.Type2, Type2Layout(135, 129, 130, listOf(0xFF, 0x00, 0x0F), 131), true, true),
-    Ntag216("NTAG216", "NXP", ChipFamily.Type2, Type2Layout(231, 225, 226, listOf(0xFF, 0x3F, 0x7F), 227), true, true),
+    Ntag213("NTAG213", "NXP", ChipFamily.Type2, map213, true, true),
+    Ntag215("NTAG215", "NXP", ChipFamily.Type2, map215, true, true),
+    Ntag216("NTAG216", "NXP", ChipFamily.Type2, map216, true, true),
+    /**
+     * Chips from other makers that answer like an NTAG21x, apart from the maker byte. The 213 kind was read on a phone:
+     * version answer 00 53 04 02 01 00 0F 03. 215 and 216 are assumed from the same answer format.
+     * The maker stays unnamed, and there is no NXP signature to check.
+     */
+    Ntag213Compatible("NTAG213 compatible", null, ChipFamily.Type2, map213, hasTapCounter = true),
+    Ntag215Compatible("NTAG215 compatible", null, ChipFamily.Type2, map215, hasTapCounter = true),
+    Ntag216Compatible("NTAG216 compatible", null, ChipFamily.Type2, map216, hasTapCounter = true),
     UltralightEv1Small("MIFARE Ultralight EV1 (48 bytes)", "NXP", ChipFamily.Type2, Type2Layout(20, 15, null, emptyList(), 16), hasSignature = true),
     UltralightEv1Large("MIFARE Ultralight EV1 (128 bytes)", "NXP", ChipFamily.Type2, Type2Layout(41, 35, 36, listOf(0xFF, 0x03, 0x1F), 37), hasSignature = true),
     UltralightC("MIFARE Ultralight C", "NXP", ChipFamily.Type2),
@@ -60,6 +72,12 @@ enum class ChipModel(
     Unknown("Unknown", null, ChipFamily.Unknown);
 
     val canSetPassword get() = layout != null
+
+    /** The NXP chip whose page map this one shares. Every other chip only matches itself. */
+    val original: ChipModel get() = when (this) { Ntag213Compatible -> Ntag213; Ntag215Compatible -> Ntag215; Ntag216Compatible -> Ntag216; else -> this }
+
+    /** True when memory pages of one chip mean the same on the other, so they can be compared and copied. */
+    fun sharesMapWith(other: ChipModel) = original == other.original
 }
 
 enum class Tech { NfcA, NfcB, NfcF, NfcV, IsoDep, Ndef, NdefFormatable, MifareClassic, MifareUltralight }
@@ -104,8 +122,15 @@ object ChipIdentifier {
 
     private fun fromVersion(id: TagIdentity, v: ByteArray): ChipModel? {
         if (v.size == 8) {
-            if (v[0].u() != 0 || v[1].u() != 0x04 || v[4].u() != 0x01 || v[7].u() != 0x03) return null
+            if (v[0].u() != 0 || v[4].u() != 0x01 || v[7].u() != 0x03) return null
             val size = v[6].u()
+            // Byte 1 is the maker. 04 is NXP.
+            if (v[1].u() != 0x04) return when (v[2].u() to size) {
+                0x04 to 0x0F -> ChipModel.Ntag213Compatible
+                0x04 to 0x11 -> ChipModel.Ntag215Compatible
+                0x04 to 0x13 -> ChipModel.Ntag216Compatible
+                else -> null
+            }
             return when (v[2].u() to size) {
                 0x04 to 0x0B -> ChipModel.Ntag210
                 0x04 to 0x0E -> ChipModel.Ntag212

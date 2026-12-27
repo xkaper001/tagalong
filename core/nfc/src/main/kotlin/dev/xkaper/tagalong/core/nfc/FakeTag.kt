@@ -10,6 +10,7 @@ import kotlinx.coroutines.delay
  */
 class FakeTag(val chip: ChipModel, val uid: ByteArray, content: ByteArray? = null, val signature: ByteArray = ByteArray(32)) {
     private val layout = requireNotNull(chip.layout)
+    private val otherMaker = chip.original != chip
     val memory = ByteArray(layout.totalBytes)
     var counter = 0
     var failedTries = 0
@@ -52,18 +53,19 @@ class FakeTag(val chip: ChipModel, val uid: ByteArray, content: ByteArray? = nul
             0xA2 -> if (c.size == 6) write(c[1].u(), c.copyOfRange(2, 6)) else null
             0x39 -> if (c.size == 2 && c[1].u() == 2 && chip.hasTapCounter && access and ChipConfig.NFC_CNT_EN != 0 && (access and 0x08 == 0 || loggedIn))
                 byteArrayOf(counter.toByte(), (counter shr 8).toByte(), (counter shr 16).toByte()) else null
-            0x3C -> if (c.size == 2 && chip.hasSignature) signature else null
+            // Compatible chips do answer, with 32 empty bytes.
+            0x3C -> if (c.size == 2 && (chip.hasSignature || otherMaker)) signature else null
             0x1B -> if (c.size == 5) login(c.copyOfRange(1, 5)) else null
             else -> null
         }
     }
 
     private fun version(): ByteArray {
-        val (type, size) = when (chip) {
+        val (type, size) = when (chip.original) {
             ChipModel.Ntag210 -> 4 to 0x0B; ChipModel.Ntag212 -> 4 to 0x0E; ChipModel.Ntag213 -> 4 to 0x0F
             ChipModel.Ntag215 -> 4 to 0x11; ChipModel.Ntag216 -> 4 to 0x13; ChipModel.UltralightEv1Small -> 3 to 0x0B; else -> 3 to 0x0E
         }
-        return byteArrayOf(0, 4, type.toByte(), 2, 1, 0, size.toByte(), 3)
+        return byteArrayOf(0, if (otherMaker) 0x53 else 4, type.toByte(), 2, 1, 0, size.toByte(), 3)
     }
 
     private fun visible(): ByteArray = memory.copyOf().also { m ->

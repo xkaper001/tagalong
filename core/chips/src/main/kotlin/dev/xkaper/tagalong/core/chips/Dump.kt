@@ -109,12 +109,18 @@ object Dumps {
         return build(memory, unreadable)
     }
 
+    /** Plain bytes hold no version answer. A whole serial number that does not start with 04, NXP's code, belongs to another maker. */
+    private fun otherMaker(memory: ByteArray): Boolean {
+        val (a, b) = ChipIdentifier.checkBytes(memory.copyOfRange(0, 3) + memory.copyOfRange(4, 8))
+        return memory[0].u() != 0x04 && memory[3] == a && memory[8] == b
+    }
+
     private fun build(memory: ByteArray, unreadable: Set<Int>): TagDump {
         val chip = when (memory.size) {
             // 20 and 41 page chips exist as NTAG and as Ultralight EV1, so the size alone cannot name them.
-            45 * 4 -> ChipModel.Ntag213
-            135 * 4 -> ChipModel.Ntag215
-            231 * 4 -> ChipModel.Ntag216
+            45 * 4 -> if (otherMaker(memory)) ChipModel.Ntag213Compatible else ChipModel.Ntag213
+            135 * 4 -> if (otherMaker(memory)) ChipModel.Ntag215Compatible else ChipModel.Ntag215
+            231 * 4 -> if (otherMaker(memory)) ChipModel.Ntag216Compatible else ChipModel.Ntag216
             320 -> ChipModel.ClassicMini
             1024 -> ChipModel.Classic1K
             4096 -> ChipModel.Classic4K
@@ -207,7 +213,7 @@ object Comparison {
 object RestorePlan {
     fun writes(dump: TagDump, target: ChipModel): List<PageWrite>? {
         val layout = target.layout ?: return null
-        if (dump.chip != target || dump.units != layout.totalPages) return null
+        if (!dump.chip.sharesMapWith(target) || dump.units != layout.totalPages) return null
         return (layout.firstUserPage..layout.lastUserPage).filterNot { it in dump.unreadable }.map { PageWrite(it, dump.unit(it)) }
     }
 }
