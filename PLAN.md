@@ -13,7 +13,7 @@ You asked for the whole app in one go, with your testing at the end. So this pla
 | 5. Everyday and inspecting tools | Yes, tested on fake tags | Real tags; a Japanese transit card if you have one |
 | 6. Protection and expert tools | Yes, tested on fake tags | **Spare** tags only |
 | 7. Tasks and Be a tag | Yes | Wi-Fi, Bluetooth and hotspot, with and without Shizuku; a second phone |
-| 8. Release | Release builds (not yet started on a phone) and drafts are ready | Your key, your application ID, review of the drafts |
+| 8. Release | Release builds (not yet started on a phone) and drafts are ready | Your key, review of the drafts |
 
 **Nothing has run on a phone or touched a real tag.** Every check so far ran on a computer.
 
@@ -37,7 +37,7 @@ You asked for the whole app in one go, with your testing at the end. So this pla
 | Decision | Now | Where |
 |---|---|---|
 | Name | Tagalong | `brand` in `core/designsystem`, `app_name` in `app` |
-| Application ID | `dev.xkaper.tagalong`. **Must change before release** | `app/build.gradle.kts`, together with `RecordCodec.EXTERNAL_DOMAIN` and the `nfc` path in the manifest |
+| Application ID | `dev.xkaper.tagalong`, also the domain of task and webhook records. Android treats a changed ID as a new app, and tags written with the old one stop opening it | `app/build.gradle.kts`, together with `RecordCodec.EXTERNAL_DOMAIN` and the `nfc` path in the manifest |
 | Language, price | English only, free | |
 | Flavors | `full` with Shizuku and root, `play` without | `app/build.gradle.kts` |
 | Wi-Fi and tag passwords in exports | Left out unless switched on | |

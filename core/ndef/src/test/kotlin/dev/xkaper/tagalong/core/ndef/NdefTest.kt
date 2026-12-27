@@ -104,6 +104,16 @@ class NdefTest {
         assertThrows(NdefFormatException::class.java) { NdefCodec.parse("C101FFFFFFFF55".hexToBytesOrNull()!!) }
     }
 
+    @Test fun `tasks and webhooks use the domain of the app`() {
+        val task = RecordCodec.encode(Draft.of(RecordType.Task, TaskJson to "{}"))
+        assertEquals("dev.xkaper.tagalong:task", task.typeName); assertEquals(Tnf.EXTERNAL, task.tnf)
+        val hook = RecordCodec.encode(Draft.of(RecordType.Webhook, Url to "https://a.example", Method to "POST"))
+        assertEquals("dev.xkaper.tagalong:webhook", hook.typeName)
+        assertEquals(listOf(RecordType.Task, RecordType.Webhook), NdefCodec.parse(NdefCodec.encode(listOf(task, hook))).map { RecordCodec.decode(it)!!.type })
+        // The same record under any other domain belongs to somebody else.
+        assertNull(RecordCodec.decode(NdefRecord(Tnf.EXTERNAL, "other.example:task".encodeToByteArray(), task.payload)))
+    }
+
     @Test fun `split records are joined`() {
         val bytes = "B1010254 0065 5600 0248 69".replace(" ", "").hexToBytesOrNull()!!
         val r = NdefCodec.parse(bytes).single()

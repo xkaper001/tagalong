@@ -7,7 +7,7 @@ import kotlinx.serialization.json.Json
 object RecordCodec {
     /**
      * NFC Forum external types are "domain:name". The domain follows the application ID,
-     * so change both together before release.
+     * so the two only ever change together.
      */
     const val EXTERNAL_DOMAIN = "dev.xkaper.tagalong"
     const val TASK_TYPE = "$EXTERNAL_DOMAIN:task"

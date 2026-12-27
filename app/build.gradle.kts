@@ -15,7 +15,7 @@ android {
     tagalongDefaults()
     namespace = "dev.xkaper.tagalong.app"
     defaultConfig {
-        // Change this before the first release, together with RecordCodec.EXTERNAL_DOMAIN and the nfc path in the manifest.
+        // RecordCodec.EXTERNAL_DOMAIN and the nfc path in the manifest repeat this ID. Never change one without the others.
         applicationId = "dev.xkaper.tagalong"
         targetSdk = Sdk.TARGET
         versionCode = 1
