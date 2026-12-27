@@ -9,3 +9,4 @@ keystore.properties
 captures/
 screenshots/
 *.DS_Store
+__pycache__/

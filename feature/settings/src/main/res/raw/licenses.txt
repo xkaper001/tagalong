@@ -1,4 +1,6 @@
-TagAlong is built with these open source works.
+TagAlong is free software under the GNU General Public License, version 3. Its source code is at https://github.com/xkaper001/tagalong
+
+It is built with these open source works.
 
 Under the Apache License 2.0, printed below:
 AndroidX, Jetpack Compose and Material 3, CameraX, Room, DataStore, Navigation (The Android Open Source Project)

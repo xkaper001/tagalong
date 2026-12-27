@@ -1,0 +1,50 @@
+name: Promote
+
+# Brings a version that is on internal testing to everyone: the same build moves to production on Google Play,
+# and its GitHub release stops being a pre-release. Run it again with a higher share to widen the rollout.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 1.1.0
+        required: true
+      percent:
+        description: Share of users on Google Play. The first release ever must be 100
+        type: choice
+        options: ["20", "50", "100"]
+        default: "20"
+      dry_run:
+        description: Only check, change nothing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ inputs.version }}
+      PERCENT: ${{ inputs.percent }}
+      DRY_RUN: ${{ inputs.dry_run }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check that the GitHub release exists
+        if: ${{ !inputs.dry_run }}
+        run: gh release view "v$VERSION" --json url --jq .url
+      - name: Promote on Google Play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ "$DRY_RUN" = true ]; then set -- --dry-run; else set --; fi
+          python3 scripts/promote.py "$VERSION" "$PERCENT" "$@"
+      - name: Mark the GitHub release as the latest
+        if: ${{ !inputs.dry_run }}
+        run: gh release edit "v$VERSION" --prerelease=false --latest

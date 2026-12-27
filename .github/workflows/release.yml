@@ -1,10 +1,12 @@
-name: Release to Google Play
+name: Release
 
-# A tag such as v1.0.1 tests, signs and uploads that version to the internal testing track.
-# Moving it on to more people is done by hand in Play Console.
+# A tag such as v1.0.1 tests and signs that version. The play version goes to internal testing on Google Play,
+# the full version becomes a pre-release on GitHub. promote.yml brings both to everyone.
+# Started by hand on a branch, it only tests and builds, and publishes nothing.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,6 +18,7 @@ concurrency:
 env:
   GRADLE_ARGS: --console=plain --no-configuration-cache --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process "-Dorg.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
   BUNDLE: app/build/outputs/bundle/playRelease/app-play-release.aab
+  APK: app/build/outputs/apk/full/release/app-full-release.apk
 
 jobs:
   # Named like the jobs in ci.yml, because the saved downloads are kept per job name.
@@ -25,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check that the tag matches tagalong.version
+        if: github.ref_type == 'tag'
         run: |
           version=$(sed -n 's/^tagalong\.version=//p' gradle.properties)
           if [ "$GITHUB_REF_NAME" != "v$version" ]; then
@@ -63,17 +67,35 @@ jobs:
           expected=$(keytool -exportcert -keystore "$TAGALONG_STORE_FILE" -alias upload -storepass:env TAGALONG_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
           actual=$(keytool -printcert -jarfile "$BUNDLE" | sed -n 's/.*SHA256: //p' | head -1 | tr -d ':' | tr 'A-F' 'a-f')
           if [ "$expected" != "$actual" ]; then echo "::error::The bundle is not signed with the upload key."; exit 1; fi
-      - name: Keep the bundle and the map of shortened names
+      - name: Build the signed APK for GitHub
+        env:
+          APK_KEY_BASE64: ${{ secrets.APK_KEY_BASE64 }}
+          TAGALONG_STORE_FILE: ${{ runner.temp }}/github.jks
+          TAGALONG_STORE_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+          TAGALONG_KEY_ALIAS: github
+          TAGALONG_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+        run: |
+          printf %s "$APK_KEY_BASE64" | base64 -d > "$TAGALONG_STORE_FILE"
+          trap 'rm -f "$TAGALONG_STORE_FILE"' EXIT
+          eval "./gradlew $GRADLE_ARGS :app:assembleFullRelease"
+          expected=$(keytool -exportcert -keystore "$TAGALONG_STORE_FILE" -alias github -storepass:env TAGALONG_STORE_PASSWORD | sha256sum | cut -d' ' -f1)
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs "$APK" | tee certs.txt
+          if ! grep -q "SHA-256 digest: $expected" certs.txt; then echo "::error::The APK is not signed with the GitHub key."; exit 1; fi
+      - name: Keep the files and the maps of shortened names
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tagalong
           path: |
             ${{ env.BUNDLE }}
+            ${{ env.APK }}
             app/build/outputs/mapping/playRelease/mapping.txt
+            app/build/outputs/mapping/fullRelease/mapping.txt
           retention-days: 90
 
-  publish:
+  play:
     needs: [test, build]
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -89,3 +111,31 @@ jobs:
           tracks: internal
           # Google only takes drafts until the app is published for the first time. After that, set PLAY_STATUS to completed.
           status: ${{ vars.PLAY_STATUS || 'draft' }}
+
+  github:
+    needs: [test, build]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: tagalong, path: app/build/outputs }
+      - name: Create the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="TagAlong-${GITHUB_REF_NAME#v}.apk"
+          cp "$APK" "$file"
+          sha256sum "$file" > "$file.sha256"
+          previous=$(git describe --tags --abbrev=0 "$GITHUB_REF_NAME^" 2>/dev/null || true)
+          {
+            echo "This APK has the extra Shizuku and root support. It cannot update a copy from Google Play, or the other way round: back up in the app, uninstall, then install."
+            echo
+            echo "## Changes"
+            git log --no-merges --format='- %s' "${previous:+$previous..}$GITHUB_REF_NAME"
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" "$file" "$file.sha256" --verify-tag --prerelease --title "TagAlong ${GITHUB_REF_NAME#v}" --notes-file notes.md

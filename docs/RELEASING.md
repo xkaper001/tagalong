@@ -8,8 +8,22 @@
    git tag v1.0.1 && git push origin main v1.0.1
    ```
 
-3. `.github/workflows/release.yml` runs all tests, builds and signs the `play` bundle, and uploads it to **internal testing**. It stops when the tag and the version differ.
-4. Move it on to more people by hand in Play Console.
+3. `.github/workflows/release.yml` runs all tests and stops when the tag and the version differ. Then:
+   - the `play` bundle goes to **internal testing** on Google Play
+   - the `full` APK becomes a **pre-release** on GitHub, with its checksum and the list of commits
+4. Try it on a phone.
+5. If it is good, open Actions, Promote, Run workflow, and enter the version. That moves the same build to production on Google Play and marks the GitHub release as the latest. Start with 20% and run it again with 50 or 100. The first release to production ever has to be 100. **Only check, change nothing** asks Google whether it would accept the change.
+
+To test the building and signing without releasing anything, start the Release workflow by hand on `main`.
+
+## Channels
+| Channel | For |
+|---|---|
+| Internal testing | Every version first. Up to 100 people |
+| Closed testing (Alpha) | Holds 1.0.1, sent for review on 27 December 2026. Not used after that |
+| Open testing | Not used. For a public beta, should there be one |
+| Production | Everyone on Google Play, through Promote |
+| GitHub Releases | Everyone else |
 
 `.github/workflows/ci.yml` runs the tests and both release builds on every push to `main` and every pull request.
 
@@ -23,7 +37,14 @@ Until the app has been published once, Google only takes drafts, and you roll ea
 |---|---|
 | `UPLOAD_KEY_BASE64` | The upload key file, as base64 |
 | `UPLOAD_KEY_PASSWORD` | Its password. The key's alias is `upload` |
-| `PLAY_SERVICE_ACCOUNT_JSON` | Key of a Google service account that may release this app to testing tracks, and nothing more |
+| `APK_KEY_BASE64` | The key file for the APKs on GitHub, as base64 |
+| `APK_KEY_PASSWORD` | Its password. The key's alias is `github` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Key of a Google service account that may release this app to testing tracks. Promote also needs the permission to release to production |
+
+## Keys
+Google signs what people get from Google Play with a key that Google keeps. The upload key only proves that an upload is ours, and Google can replace it.
+
+**Nobody can replace the key for GitHub.** Without it, people who installed from GitHub can never update again without uninstalling. Keep a copy of the file and its password in a safe place away from this computer.
 
 ## On your computer
 Copy `keystore.properties.example` to `keystore.properties` and fill it in. Git ignores it. Then:
