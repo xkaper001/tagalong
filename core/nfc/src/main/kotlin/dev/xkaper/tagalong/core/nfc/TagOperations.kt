@@ -18,6 +18,8 @@ sealed interface TagProgress {
 
 enum class Problem {
     TooLarge, Locked, PasswordNeeded, WrongPassword, Unsupported, SetupLocked, DifferentChip, CheckFailed, NoKey, Refused, NothingToRead,
+    /** The old content could not be kept, so nothing was changed. */
+    CopyFailed,
 }
 
 class TagProblemException(val problem: Problem, val detail: Int = 0) : Exception(problem.name)

@@ -82,6 +82,8 @@
     <string name="p_refused_changed">It refused a command halfway, so it may be partly changed. Try again with the same tag.</string>
     <string name="p_nothing">Nothing to read</string>
     <string name="p_nothing_text">This tag has no content your phone can read.</string>
+    <string name="p_copy">No copy, so no change</string>
+    <string name="p_copy_text">The old content could not be saved first, so this tag was left as it is. Try again, or go back and switch the copy off.</string>
     <string name="password_label">4 characters or 8 hex digits</string>
     <string name="use_password">Use this password</string>
     <string name="scan_password_format">Type 4 characters or 8 hex digits</string>

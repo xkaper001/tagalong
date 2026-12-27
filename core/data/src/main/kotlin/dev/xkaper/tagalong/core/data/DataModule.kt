@@ -16,7 +16,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object DataModule {
     @Provides @Singleton fun vault(): Vault = KeystoreVault()
-    @Provides @Singleton fun database(@ApplicationContext c: Context): TagalongDatabase = Room.databaseBuilder(c, TagalongDatabase::class.java, "tagalong.db").build()
+    @Provides @Singleton fun database(@ApplicationContext c: Context): TagalongDatabase = Room.databaseBuilder(c, TagalongDatabase::class.java, "tagalong.db").addMigrations(*TagalongDatabase.migrations).build()
     @Provides fun dao(db: TagalongDatabase): LibraryDao = db.dao()
     @Provides @Singleton fun library(dao: LibraryDao, vault: Vault) = Library(dao, vault)
     @Provides @Singleton fun secrets(dao: LibraryDao, vault: Vault) = Secrets(dao, vault)

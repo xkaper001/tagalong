@@ -116,6 +116,7 @@
     <string name="wipe_tag">Wipe tag</string>
     <string name="copy_saved">Copy saved</string>
     <string name="save_copy">Save a copy now</string>
+    <string name="copy_failed">The copy could not be saved. Your tag did not change.</string>
     <string name="removes_all">Removes every record. The tag works like new after that.</string>
     <string name="format_text">Makes the tag ready for records. Anything on it goes away.</string>
     <string name="wipe_text">Writes zeros over every byte you can change, then makes the tag ready again.</string>

@@ -204,9 +204,10 @@ class RestoreViewModel @Inject constructor(bench: TagWorkbench, private val desk
     fun check() = begin(TagJob(JobKind.Inspect) { ops, session -> val s = ops.read(desk.passwordFor(session.identity.uid)); state.update { it.copy(target = s) } })
     fun restore(copyName: String) {
         val u = ui.value; val dump = u.dump ?: return
+        val copy = CopyFirst(library, copyName)
         begin(TagJob(JobKind.Restore, writes = true) { ops, session ->
             val uid = session.identity.uid; val password = desk.passwordFor(uid)
-            if (u.backUp) try { ops.read(password).takeIf { it.records.isNotEmpty() || it.unreadableContent }?.let { library.keepCopy(it, copyName) } } catch (_: TagProblemException) { }
+            if (u.backUp) copy.keep(ops, uid, password)
             ops.restore(dump, WriteOptions(password = password), u.target?.uid)
             state.update { it.copy(target = null) }
             desk.note(HistoryAction.Restore, ops, uid, password)

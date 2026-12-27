@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
-data class SavedTag(val id: Long, val uid: String, val name: String, val chip: ChipModel, val mainType: RecordType?, val summary: String, val words: String, val groupId: Long?, val savedAt: Long)
+data class SavedTag(val id: Long, val uid: String, val name: String, val chip: ChipModel, val mainType: RecordType?, val summary: String, val words: String, val groupId: Long?, val savedAt: Long, /** A copy kept before a change, not the live entry of its tag. */ val kept: Boolean = false)
 data class TagGroup(val id: Long, val name: String, val count: Int)
 enum class HistoryAction { Read, Write, Copy, Erase, Format, Wipe, Restore, Edit, Password, Unlock, Lock, Shared }
 data class HistoryItem(val id: Long, val at: Long, val action: HistoryAction, val uid: String, val name: String, val chip: ChipModel, val mainType: RecordType?, val summary: String, val hasContent: Boolean)
@@ -53,7 +53,7 @@ class Library(private val dao: LibraryDao, private val vault: Vault, private val
     val tasks: Flow<List<TaskDef>> = dao.tasks().map { l -> l.mapNotNull { r -> vault.openText(r.sealed)?.let(TaskJson::decode) } }.flowOn(io)
     val dumps: Flow<List<SavedDump>> = dao.dumps().map { l -> l.map { SavedDump(it.id, it.name, chipOf(it.chip), it.bytes, it.savedAt) } }
 
-    private fun saved(r: TagRow) = SavedTag(r.id, r.uid, r.name, chipOf(r.chip), typeOf(r.mainType), r.summary, r.words, r.groupId, r.savedAt)
+    private fun saved(r: TagRow) = SavedTag(r.id, r.uid, r.name, chipOf(r.chip), typeOf(r.mainType), r.summary, r.words, r.groupId, r.savedAt, r.kept)
     private fun item(r: HistoryRow) = HistoryItem(r.id, r.at, HistoryAction.entries.firstOrNull { it.name == r.action } ?: HistoryAction.Read, r.uid, r.name, chipOf(r.chip), typeOf(r.mainType), r.summary, r.sealed != null)
     private fun card(r: CardRow): ShareCard? {
         val records = try { vault.open(r.sealed)?.let(NdefCodec::parse) } catch (_: NdefFormatException) { null } ?: return null
@@ -66,13 +66,30 @@ class Library(private val dao: LibraryDao, private val vault: Vault, private val
     /** Saves a tag. A tag with the same serial is updated and keeps its name and group. */
     suspend fun save(snapshot: TagSnapshot, name: String? = null, groupId: Long? = null): Long = withContext(io) {
         val old = dao.tagByUid(snapshot.uid.toHex())
-        val main = mainRecord(snapshot.records)
-        val row = TagRow(
-            old?.id ?: 0, snapshot.uid.toHex(), name ?: old?.name ?: main?.second?.take(60)?.ifBlank { null } ?: snapshot.chip.label, snapshot.chip.name, main?.first?.name, main?.second.orEmpty().take(200),
-            snapshot.records.mapNotNull(RecordCodec::decode).joinToString("\n") { RecordCodec.summary(it) }.take(2000), groupId ?: old?.groupId, now(), seal(snapshot),
-        )
+        val row = row(snapshot, name ?: old?.name, groupId ?: old?.groupId).copy(id = old?.id ?: 0)
         if (old == null) dao.insert(row) else { dao.update(row); old.id }
     }
+
+    private fun row(s: TagSnapshot, name: String?, groupId: Long?): TagRow {
+        val main = mainRecord(s.records)
+        return TagRow(
+            0, s.uid.toHex(), name ?: main?.second?.take(60)?.ifBlank { null } ?: s.chip.label, s.chip.name, main?.first?.name, main?.second.orEmpty().take(200),
+            s.records.mapNotNull(RecordCodec::decode).joinToString("\n") { RecordCodec.summary(it) }.take(2000), groupId, now(), seal(s),
+        )
+    }
+
+    /**
+     * Keeps what is on a tag before something replaces it: its memory as a dump, or its records as a tag of their own.
+     * Later reads and changes of the tag never touch the copy. False when there is nothing that can be kept.
+     */
+    suspend fun keepCopy(snapshot: TagSnapshot, name: String): Boolean {
+        val dump = snapshot.dump
+        if (dump != null) saveDump(name, dump) else if (snapshot.records.isNotEmpty()) addKept(snapshot, name) else return false
+        return true
+    }
+
+    /** Adds a kept copy, always as a new entry. */
+    suspend fun addKept(snapshot: TagSnapshot, name: String, groupId: Long? = null): Long = withContext(io) { dao.insert(row(snapshot, name.take(80), groupId).copy(kept = true)) }
 
     suspend fun load(id: Long): TagSnapshot? = withContext(io) { dao.tag(id)?.let { open(it.sealed) } }
     suspend fun tag(id: Long): SavedTag? = dao.tag(id)?.let(::saved)

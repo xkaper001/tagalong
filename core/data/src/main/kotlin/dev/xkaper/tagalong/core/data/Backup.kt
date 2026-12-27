@@ -56,7 +56,7 @@ object Redact {
     }
 }
 
-@Serializable private data class BTag(val name: String, val group: String? = null, val content: StoredSnapshot)
+@Serializable private data class BTag(val name: String, val group: String? = null, val content: StoredSnapshot, /** Written only for copies kept before a change. */ val kept: Boolean = false)
 @Serializable private data class BCard(val title: String, val subtitle: String, val ndef: String)
 @Serializable private data class BDump(val name: String, val data: String)
 @Serializable private data class BKey(val label: String, val keyB: Boolean, val sectors: List<Int>, val key: String)
@@ -84,7 +84,7 @@ class Backup(private val dao: LibraryDao, private val vault: Vault, private val 
         var leftOut = 0
         val tags = dao.tags().first().mapNotNull { r ->
             val s = library.load(r.id) ?: return@mapNotNull null
-            BTag(r.name, groups.firstOrNull { it.id == r.groupId }?.name, (if (full) s else Redact.snapshot(s)).store())
+            BTag(r.name, groups.firstOrNull { it.id == r.groupId }?.name, (if (full) s else Redact.snapshot(s)).store(), r.kept)
         }
         val cards = library.cards.first().map { BCard(it.title, it.subtitle, NdefCodec.encode(if (full) it.records else Redact.records(it.records)).toHex()) }
         val tasks = library.tasks.first().map { TaskJson.encode(if (full) it else Redact.task(it)) }
@@ -109,7 +109,10 @@ class Backup(private val dao: LibraryDao, private val vault: Vault, private val 
         val file = runCatching { json.decodeFromString(BackupFile.serializer(), plain.decodeToString()) }.getOrNull()?.takeIf { it.format == FORMAT && it.version == 1 } ?: return@withContext ImportResult.NotABackup
         val known = dao.groups().first().associate { it.name to it.id }.toMutableMap()
         (file.groups + file.tags.mapNotNull { it.group }).distinct().forEach { g -> if (g !in known) known[g] = library.addGroup(g) }
-        file.tags.forEach { library.save(it.content.restore(), it.name, it.group?.let(known::get)) }
+        file.tags.forEach { t ->
+            val s = t.content.restore(); val group = t.group?.let(known::get)
+            if (!t.kept) library.save(s, t.name, group) else if (!hasCopy(s, t.name)) library.addKept(s, t.name, group)
+        }
         val oldCards = library.cards.first()
         var cards = 0
         file.cards.forEach { c ->
@@ -123,6 +126,11 @@ class Backup(private val dao: LibraryDao, private val vault: Vault, private val 
         file.keys.filter { (it.label to it.keyB) !in oldKeys }.forEach { k -> k.key.hexToBytesOrNull()?.takeIf { it.size == 6 }?.let { secrets.addKey(k.label, it, k.keyB, k.sectors.toSet()) } }
         file.passwords.forEach { (uid, p) -> val u = uid.hexToBytesOrNull(); val v = p.hexToBytesOrNull(); if (u != null && v?.size == 4) secrets.rememberPassword(u, v) }
         ImportResult.Done(file.tags.size, cards, tasks, dumps)
+    }
+
+    /** A plain backup lacks passwords, so content is compared without them. */
+    private suspend fun hasCopy(s: TagSnapshot, name: String) = dao.keptCopies(s.uid.toHex()).any { r ->
+        r.name == name && library.load(r.id)?.let { Redact.records(it.records) } == Redact.records(s.records)
     }
 
     private companion object { val MAGIC = "TAGALONG-LOCKED-1\n".encodeToByteArray() }

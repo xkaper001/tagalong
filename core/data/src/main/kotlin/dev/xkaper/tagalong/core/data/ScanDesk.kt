@@ -2,6 +2,7 @@ package dev.xkaper.tagalong.core.data
 
 import dev.xkaper.tagalong.core.ndef.Draft
 import dev.xkaper.tagalong.core.nfc.JobKind
+import dev.xkaper.tagalong.core.nfc.Problem
 import dev.xkaper.tagalong.core.nfc.TagJob
 import dev.xkaper.tagalong.core.nfc.TagLostException
 import dev.xkaper.tagalong.core.nfc.TagOperations
@@ -9,13 +10,14 @@ import dev.xkaper.tagalong.core.nfc.TagProblemException
 import dev.xkaper.tagalong.core.nfc.TagRefusedException
 import dev.xkaper.tagalong.core.nfc.TagSnapshot
 import dev.xkaper.tagalong.core.nfc.TagWorkbench
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 /** The tag the user is working with: just read, or opened from the library. */
-data class CurrentTag(val snapshot: TagSnapshot, val name: String, val savedId: Long? = null)
+data class CurrentTag(val snapshot: TagSnapshot, val name: String, val savedId: Long? = null, /** Shows a kept copy, which stays as it is when its tag changes. */ val kept: Boolean = false)
 
 /** What the builder holds. Shared by Write, QR, Tag details and Tasks, so all of them can add records. */
 data class Build(val drafts: List<Draft> = emptyList(), val selected: Int = 0, val check: Boolean = true, val lock: Boolean = false, /** Set when an existing tag is being edited. */ val editingUid: String? = null)
@@ -42,6 +44,13 @@ class ScanDesk(private val workbench: TagWorkbench, private val library: Library
     }
 
     fun show(snapshot: TagSnapshot, name: String, savedId: Long?) { _current.value = CurrentTag(snapshot, name, savedId) }
+    /** Shows an entry of the library. False when it is gone. */
+    suspend fun showSaved(id: Long): Boolean {
+        val snapshot = library.load(id) ?: return false
+        val tag = library.tag(id)
+        _current.value = CurrentTag(snapshot, tag?.name.orEmpty(), id, tag?.kept == true)
+        return true
+    }
     fun rename(name: String) = _current.update { it?.copy(name = name) }
     fun clear() { _current.value = null }
 
@@ -62,7 +71,7 @@ class ScanDesk(private val workbench: TagWorkbench, private val library: Library
         val saved = library.tagFor(after.uid)
         if (saved != null) library.save(after)
         val cur = _current.value
-        if (cur != null && cur.snapshot.uid.contentEquals(after.uid)) _current.value = cur.copy(snapshot = after)
+        if (cur != null && !cur.kept && cur.snapshot.uid.contentEquals(after.uid)) _current.value = cur.copy(snapshot = after)
     }
 
     /** Reads the tag once more after a change. The change is already checked, so a tag that leaves now is fine. */
@@ -73,6 +82,24 @@ class ScanDesk(private val workbench: TagWorkbench, private val library: Library
     }
 
     fun edit(change: (Build) -> Build) = build.update(change)
+}
+
+/**
+ * Keeps what is on a tag before one job changes it. When that fails the job must stop, so this throws.
+ * A job that runs again on the same tag, after an interruption, does not keep the half-written rest as well.
+ */
+class CopyFirst(private val library: Library, private val name: String) {
+    private var kept: ByteArray? = null
+
+    suspend fun keep(ops: TagOperations, uid: ByteArray, password: ByteArray?) {
+        if (kept?.contentEquals(uid) == true) return
+        val s = ops.read(password)
+        if (s.records.isNotEmpty() || s.unreadableContent) {
+            val done = try { library.keepCopy(s, name) } catch (e: CancellationException) { throw e } catch (_: Exception) { false }
+            if (!done) throw TagProblemException(Problem.CopyFailed)
+        }
+        kept = uid
+    }
 }
 
 /** What a write job hands back, so the success screen can say what happened. */

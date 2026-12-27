@@ -52,9 +52,6 @@ internal suspend fun Context.fileName(uri: Uri): String = withContext(Dispatcher
     runCatching { contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null } }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/').orEmpty()
 }
 
-/** Keeps what is on a tag before something replaces it. */
-internal suspend fun Library.keepCopy(s: TagSnapshot, name: String) { val d = s.dump; if (d != null) saveDump(name, d) else if (s.records.isNotEmpty() && tagFor(s.uid) == null) save(s, name) }
-
 @Composable
 internal fun tagName(t: CurrentTag?): String = t?.name?.ifBlank { null } ?: t?.snapshot?.chip?.label ?: stringResource(R.string.tools_no_tag)
 
@@ -82,15 +79,15 @@ class CopyViewModel @Inject constructor(bench: TagWorkbench, private val desk: S
     fun mode(memory: Boolean) = state.update { it.copy(memory = memory) }
     fun total(n: Int) = state.update { it.copy(total = n.coerceIn(maxOf(1, it.done), 99)) }
     fun restart() { seen.clear(); state.update { CopyUi(memory = it.memory, total = it.total) } }
-    fun pick(id: Long) { viewModelScope.launch { library.load(id)?.let { desk.show(it, library.tag(id)?.name.orEmpty(), id) }; restart() } }
+    fun pick(id: Long) { viewModelScope.launch { desk.showSaved(id); restart() } }
     fun scan() { restart(); begin(desk.readJob()) }
     fun copy() {
         val u = ui.value; val s = u.source ?: return
         state.update { it.copy(source = s, repeated = false) }
         begin(TagJob(JobKind.Copy, writes = true, recordCount = s.snapshot.records.size) { ops, session ->
             val uid = session.identity.uid
-            // The original, or a tag that already got its copy, is left alone.
-            if (uid.contentEquals(s.snapshot.uid) || uid.toHex() in seen) { state.update { it.copy(repeated = true) }; return@TagJob null }
+            // The original, or a tag that already got its copy, is left alone. A kept copy may go back to its own tag.
+            if (!s.kept && uid.contentEquals(s.snapshot.uid) || uid.toHex() in seen) { state.update { it.copy(repeated = true) }; return@TagJob null }
             val password = desk.passwordFor(uid)
             if (u.memory) ops.restore(s.snapshot.dump!!, WriteOptions(password = password)) else ops.write(s.snapshot.records, WriteOptions(password = password))
             seen += uid.toHex()
@@ -297,27 +294,34 @@ private fun StartBatch(build: Build, onFile: () -> Unit, onSame: (Int) -> Unit, 
 
 // Erase, format and wipe
 
-data class EraseUi(val tag: CurrentTag? = null, val mode: Int = 0, val keepCopy: Boolean = true, val saved: Boolean = false)
+data class EraseUi(val tag: CurrentTag? = null, val mode: Int = 0, val keepCopy: Boolean = true, val saved: Boolean = false, val saveFailed: Boolean = false)
 
 @HiltViewModel
 class EraseViewModel @Inject constructor(bench: TagWorkbench, private val desk: ScanDesk, private val library: Library) : JobViewModel(bench) {
     private val state = MutableStateFlow(EraseUi())
     private var started = false
-    val ui: StateFlow<EraseUi> = combine(state, desk.current) { s, t -> s.copy(tag = t) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EraseUi(desk.current.value))
+    /** The content "Save a copy now" was pressed for, and whether that worked. Another tag starts anew. */
+    private val saved = MutableStateFlow<Pair<TagSnapshot, Boolean>?>(null)
+    val ui: StateFlow<EraseUi> = combine(state, desk.current, saved) { s, t, k -> val mine = k?.takeIf { it.first === t?.snapshot }?.second; s.copy(tag = t, saved = mine == true, saveFailed = mine == false) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EraseUi(desk.current.value))
     fun open(mode: Int) { if (!started) { started = true; state.update { it.copy(mode = mode) } } }
     fun mode(m: Int) = state.update { it.copy(mode = m) }
     fun keepCopy(on: Boolean) = state.update { it.copy(keepCopy = on) }
-    fun saveNow(name: String) { viewModelScope.launch { desk.current.value?.snapshot?.let { library.keepCopy(it, name) }; state.update { it.copy(saved = true) } } }
+    fun saveNow(name: String) {
+        val s = desk.current.value?.snapshot ?: return
+        if (ui.value.saved) return
+        viewModelScope.launch { saved.value = s to (runCatching { library.keepCopy(s, name) }.getOrNull() == true) }
+    }
     fun erase(copyName: String) {
         val u = ui.value
         val kind = listOf(JobKind.Erase, JobKind.Format, JobKind.Wipe)[u.mode]
+        val copy = CopyFirst(library, copyName)
         begin(TagJob(kind, writes = true) { ops, session ->
             val uid = session.identity.uid
             val password = desk.passwordFor(uid)
-            if (u.keepCopy) try { ops.read(password).takeIf { it.records.isNotEmpty() || it.unreadableContent }?.let { library.keepCopy(it, copyName) } } catch (_: TagProblemException) { }
-            if (u.mode == 2) ops.wipe(password) else ops.erase(password)
+            if (u.keepCopy) copy.keep(ops, uid, password)
+            val checked = if (u.mode == 2) { ops.wipe(password); true } else ops.erase(password).checked
             desk.note(listOf(HistoryAction.Erase, HistoryAction.Format, HistoryAction.Wipe)[u.mode], ops, uid, password)
-            WriteReport(0, 0, checked = true, locked = false)
+            WriteReport(0, 0, checked, locked = false)
         })
     }
 }
@@ -353,6 +357,7 @@ fun EraseScreen(ui: EraseUi, onBack: () -> Unit = {}, onMode: (Int) -> Unit = {}
             ItemRow(stringResource(R.string.tools_serial), segmentShape(2, 3), subtitle = stringResource(R.string.never_erased), leading = { Badge(Form.Everyday, D.drawable.ic_check, Tones.mint, size = 48.dp) })
         }
         SwitchRow(stringResource(R.string.keep_copy), ui.keepCopy, onKeep, RoundedCornerShape(24.dp), subtitle = stringResource(R.string.keep_copy_text), icon = D.drawable.ic_save, tone = Tone(Tagalong.colors.surfaceContainer, Tagalong.colors.onSurface))
+        if (ui.saveFailed) AnnouncedText(stringResource(R.string.copy_failed), style = Type.label, urgent = true)
     }
     if (asking) ConfirmDialog(stringResource(listOf(R.string.erase_title, R.string.format_title, R.string.wipe_title)[ui.mode]), stringResource(if (ui.keepCopy) R.string.erase_text_copy else R.string.erase_text_nocopy), stringResource(listOf(R.string.erase_tag, R.string.format_tag, R.string.wipe_tag)[ui.mode]), { asking = false; onErase() }, { asking = false }, danger = true)
 }
@@ -370,7 +375,7 @@ data class CompareUi(val left: CurrentTag? = null, val right: CurrentTag? = null
 class CompareViewModel @Inject constructor(bench: TagWorkbench, private val desk: ScanDesk, private val library: Library) : JobViewModel(bench) {
     private val right = MutableStateFlow<CurrentTag?>(null)
     val ui: StateFlow<CompareUi> = combine(desk.current, right, library.tags) { l, r, t -> CompareUi(l, r, t) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CompareUi(desk.current.value))
-    fun pick(id: Long, isRight: Boolean) { viewModelScope.launch { val s = library.load(id) ?: return@launch; val name = library.tag(id)?.name.orEmpty(); if (isRight) right.value = CurrentTag(s, name, id) else desk.show(s, name, id) } }
+    fun pick(id: Long, isRight: Boolean) { viewModelScope.launch { val s = library.load(id) ?: return@launch; val name = library.tag(id)?.name.orEmpty(); if (isRight) right.value = CurrentTag(s, name, id) else desk.showSaved(id) } }
     fun scan(isRight: Boolean) = begin(TagJob(JobKind.Inspect) { ops, session ->
         val s = ops.read(desk.passwordFor(session.identity.uid))
         val known = library.tagFor(s.uid)

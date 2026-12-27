@@ -49,7 +49,7 @@ class TagViewModel @Inject constructor(private val desk: ScanDesk, private val l
 
     /** Shows a saved tag or an old scan. With neither, the tag at hand stays. */
     fun open(savedId: Long?, historyId: Long?) { viewModelScope.launch {
-        if (savedId != null) library.load(savedId)?.let { desk.show(it, library.tag(savedId)?.name.orEmpty(), savedId) } ?: extra.update { it.copy(missing = true) }
+        if (savedId != null) { if (!desk.showSaved(savedId)) extra.update { it.copy(missing = true) } }
         else if (historyId != null) library.loadHistory(historyId)?.let { s -> library.tagFor(s.uid).let { desk.show(s, it?.name ?: mainRecord(s.records)?.second?.take(60).orEmpty(), it?.id) } } ?: extra.update { it.copy(missing = true) }
         else if (desk.current.value == null) extra.update { it.copy(missing = true) }
     } }

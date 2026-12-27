@@ -1,5 +1,6 @@
 package dev.xkaper.tagalong.core.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -10,6 +11,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 // Columns named "sealed" are encrypted. The other columns hold only what lists and search need:
@@ -19,6 +22,8 @@ import kotlinx.coroutines.flow.Flow
 data class TagRow(
     @PrimaryKey(autoGenerate = true) val id: Long = 0, val uid: String, val name: String, val chip: String, val mainType: String?, val summary: String,
     val words: String, val groupId: Long?, val savedAt: Long, val sealed: ByteArray,
+    /** A copy kept before a change. It shares its serial number with the live entry and never follows the tag. */
+    @ColumnInfo(defaultValue = "0") val kept: Boolean = false,
 )
 
 @Entity(tableName = "history", indices = [Index("at")])
@@ -59,7 +64,9 @@ data class NoteRow(@PrimaryKey val name: String, val sealed: ByteArray)
 interface LibraryDao {
     @Query("SELECT * FROM tags ORDER BY savedAt DESC, id DESC") fun tags(): Flow<List<TagRow>>
     @Query("SELECT * FROM tags WHERE id = :id") suspend fun tag(id: Long): TagRow?
-    @Query("SELECT * FROM tags WHERE uid = :uid ORDER BY savedAt DESC LIMIT 1") suspend fun tagByUid(uid: String): TagRow?
+    /** The live entry of a tag. Kept copies are never found by serial number, so nothing can write over them. */
+    @Query("SELECT * FROM tags WHERE uid = :uid AND kept = 0 ORDER BY savedAt DESC LIMIT 1") suspend fun tagByUid(uid: String): TagRow?
+    @Query("SELECT * FROM tags WHERE uid = :uid AND kept = 1") suspend fun keptCopies(uid: String): List<TagRow>
     @Insert suspend fun insert(tag: TagRow): Long
     @Update suspend fun update(tag: TagRow)
     @Query("DELETE FROM tags WHERE id = :id") suspend fun deleteTag(id: Long)
@@ -118,6 +125,15 @@ interface LibraryDao {
 
 @Database(
     entities = [TagRow::class, HistoryRow::class, GroupRow::class, CardRow::class, TaskRow::class, DumpRow::class, KeyRow::class, PasswordRow::class, WebhookRow::class, NoteRow::class],
-    version = 1,
+    version = 2,
 )
-abstract class TagalongDatabase : RoomDatabase() { abstract fun dao(): LibraryDao }
+abstract class TagalongDatabase : RoomDatabase() {
+    abstract fun dao(): LibraryDao
+
+    companion object {
+        /** Version 2 tells kept copies from live entries. Everything saved before is a live entry. */
+        val migrations = arrayOf(object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) = db.execSQL("ALTER TABLE `tags` ADD COLUMN `kept` INTEGER NOT NULL DEFAULT 0")
+        })
+    }
+}
