@@ -1,0 +1,31 @@
+@font-face{font-family:"Google Sans Flex";src:url(/fonts/google-sans-flex.woff2) format("woff2");font-weight:1 1000;font-stretch:25% 151%;font-display:swap}
+:root{color-scheme:light dark;--bg:#f2fbf1;--ink:#0e1f15;--quiet:#3f5346;--head:#00522f;--soft:#d3e7d6;--mint:#6bf5a8;--line:#d3e7d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1410;--ink:#dfede1;--quiet:#a9bfae;--head:#6bf5a8;--soft:#1b2c22;--line:#1b2c22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1.0625rem/1.6 "Google Sans Flex",system-ui,sans-serif}
+.wrap{max-width:68rem;margin:auto;padding:0 1.25rem}
+a{color:var(--head);text-underline-offset:.2em}
+a:focus-visible{outline:3px solid var(--head);outline-offset:3px;border-radius:.5rem}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:1.25rem}
+.brand{font-weight:700;font-size:1.25rem;text-decoration:none;color:var(--ink);display:flex;gap:.65rem;align-items:center}
+.brand img{width:2.25rem;height:2.25rem}
+h1,h2{color:var(--head);font-weight:800;font-stretch:140%;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(2.75rem,9vw,6rem);margin:0}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:2rem;align-items:center;padding-block:3rem 5rem}
+.hero p{font-size:1.25rem;line-height:1.5;color:var(--quiet);max-width:32rem;margin:1.5rem 0}
+.hero img{width:100%;max-width:24rem;justify-self:center}
+.soon{display:inline-block;background:#00522f;color:#fff;border-radius:2rem;padding:.8rem 1.4rem;font-weight:700}
+.parts{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;padding-bottom:4rem}
+.parts section{border-radius:2rem;padding:1.75rem}
+.parts h2{font-size:1.6rem;margin:0 0 .6rem;color:inherit}
+.parts p{margin:0;max-width:34rem}
+.read{background:#6bf5a8;color:#00210f}.write{background:#ffe05c;color:#2b2200}.tasks{background:#ffb3da;color:#3d0028}.yours{background:var(--soft)}
+.note{color:var(--quiet);max-width:44rem;padding-bottom:3rem;margin:0}
+article{max-width:44rem;padding-block:2rem 4rem}
+article h1{font-size:clamp(2.25rem,7vw,3.75rem)}
+article h2{font-size:1.4rem;margin:2.5rem 0 .5rem}
+article li{margin:.5rem 0}
+article .date{color:var(--quiet)}
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:1.5rem;flex-wrap:wrap;padding-block:1.5rem}
+@media (max-width:44rem){.hero,.parts{grid-template-columns:1fr}.hero{padding-block:1.5rem 3rem}.hero img{max-width:15rem;grid-row:1;justify-self:start}}
