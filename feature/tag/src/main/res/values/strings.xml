@@ -42,7 +42,7 @@
     <string name="broken">The content is damaged</string>
     <string name="broken_text">There is something on this tag, but it is not complete. It may have moved away while it was written. Write it again to fix it.</string>
     <string name="unsupported">Not much to see here</string>
-    <string name="unsupported_text">Tagalong does not know how to read what is inside this chip. It can still show the serial number.</string>
+    <string name="unsupported_text">TagAlong does not know how to read what is inside this chip. It can still show the serial number.</string>
     <string name="classic_text">This chip needs sector keys, and a phone whose NFC hardware can talk to MIFARE Classic. Add your own keys under Sector keys.</string>
     <string name="locked">Locked for good</string>
     <string name="locked_text">Nobody can change this tag anymore. You can still copy its records to another one.</string>

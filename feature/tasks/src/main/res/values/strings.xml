@@ -54,8 +54,8 @@
     <string name="drag">Drag to move %s</string>
     <string name="tasks_not_finished">Not finished yet</string>
     <string name="need_title">One thing to allow</string>
-    <string name="need_settings">Brightness, rotation and the screen timeout are system settings. Android asks you to let Tagalong change them. It touches only the ones in your tasks.</string>
-    <string name="need_dnd">Do not disturb and the ringer belong to the system. Android asks you to let Tagalong change them. It never reads your notifications.</string>
+    <string name="need_settings">Brightness, rotation and the screen timeout are system settings. Android asks you to let TagAlong change them. It touches only the ones in your tasks.</string>
+    <string name="need_dnd">Do not disturb and the ringer belong to the system. Android asks you to let TagAlong change them. It never reads your notifications.</string>
     <string name="tasks_allow">Allow</string>
     <string name="warn_title">The web request may not get out</string>
     <string name="warn_connection">An earlier step switches off the connection. Move the web request up, before that step.</string>

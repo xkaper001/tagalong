@@ -162,7 +162,7 @@
     <string name="x_from_y">%1$s from %2$s</string>
     <string name="qr_password">This code holds the Wi-Fi password. Anyone who sees the picture can join.</string>
     <string name="point_at_it">Point at it</string>
-    <string name="no_camera">The camera is off for Tagalong</string>
+    <string name="no_camera">The camera is off for TagAlong</string>
     <string name="no_camera_text">It is used only to read QR codes, and no picture is kept. You can allow it in the phone’s settings.</string>
     <string name="open_settings">Open settings</string>
     <string name="camera_text">Hold the code inside the frame. The picture stays on your phone.</string>

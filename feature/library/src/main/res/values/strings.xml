@@ -17,5 +17,5 @@
     <string name="action_at">%1$s, %2$s, %3$s</string>
     <string name="h_read">Read</string><string name="h_write">Written</string><string name="h_copy">Copied</string><string name="h_erase">Erased</string><string name="h_format">Formatted</string><string name="h_wipe">Wiped</string><string name="h_restore">Restored</string><string name="h_edit">Bytes edited</string><string name="h_password">Password set</string><string name="h_unlock">Password removed</string><string name="h_lock">Locked</string><string name="h_shared">Shared</string>
     <string name="import_done">Dump imported</string><string name="dump_imported">You find it under Tags, below your saved tags.</string>
-    <string name="import_failed">Could not import this</string><string name="dump_bad">This file is not a tag dump. Tagalong reads BIN, HEX, JSON and MCT.</string>
+    <string name="import_failed">Could not import this</string><string name="dump_bad">This file is not a tag dump. TagAlong reads BIN, HEX, JSON and MCT.</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="brand">Tagalong</string>
+    <string name="brand">TagAlong</string>
     <string name="tab_scan">Scan</string>
     <string name="tab_write">Write</string>
     <string name="tab_tasks">Tasks</string>

@@ -1,12 +1,12 @@
 # Store listing (draft)
 
-**Name:** Tagalong
+**Name:** TagAlong
 
 **Short description (80 at most):** Read, write and copy NFC tags, and run tasks with a tap.
 
 **Full description:**
 
-Touch a tag and see what is on it. Tagalong reads NFC tags, writes them, copies them and keeps them in a library on your phone.
+Touch a tag and see what is on it. TagAlong reads NFC tags, writes them, copies them and keeps them in a library on your phone.
 
 Write it once, tap it forever
 - 29 kinds of content: links, Wi-Fi, contacts, places, events, files and more
@@ -27,12 +27,12 @@ A full toolbox
 - Share your card by using the phone as a tag
 
 Yours alone
-- No account, no ads, no analytics
+- No account, no ads
 - Passwords and keys are encrypted on your phone
 - Links show their full address before they open
 
-Good to know: your phone needs NFC. Some switches, like Wi-Fi, open a system panel because Android does not let apps change them. Tagalong cannot copy bank, transit or door cards. MIFARE Classic works only on some phones.
+Good to know: your phone needs NFC. Some switches, like Wi-Fi, open a system panel because Android does not let apps change them. TagAlong cannot copy bank, transit or door cards. MIFARE Classic works only on some phones.
 
 **Category:** Tools
 
-**Before publishing:** sign with your own key, add phone screenshots, host the privacy policy, fill in the data safety form, and check Google Play's current policy on the system settings and Do Not Disturb permissions.
+**Before publishing:** sign with your own key, add phone screenshots, and check Google Play's current policy on the system settings and Do Not Disturb permissions.
