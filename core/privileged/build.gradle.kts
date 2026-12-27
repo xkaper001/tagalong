@@ -4,7 +4,7 @@ plugins {
     id("tagalong.hilt")
 }
 android {
-    namespace = "com.tagalong.core.privileged"
+    namespace = "dev.xkaper.tagalong.core.privileged"
     buildFeatures.aidl = true
     defaultConfig.consumerProguardFiles("consumer-rules.pro")
 }

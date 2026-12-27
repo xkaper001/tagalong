@@ -3,7 +3,7 @@ plugins {
     id("tagalong.compose")
     id("tagalong.screenshots")
 }
-android { namespace = "com.tagalong.core.designsystem" }
+android { namespace = "dev.xkaper.tagalong.core.designsystem" }
 dependencies {
     api(libs.graphics.shapes)
     api(libs.navigation3.runtime)

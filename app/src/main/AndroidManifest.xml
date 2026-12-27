@@ -32,7 +32,7 @@
             <intent-filter>
                 <action android:name="android.nfc.action.NDEF_DISCOVERED" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="vnd.android.nfc" android:host="ext" android:pathPrefix="/com.example.tagalong:" />
+                <data android:scheme="vnd.android.nfc" android:host="ext" android:pathPrefix="/dev.xkaper.tagalong:" />
             </intent-filter>
             <!-- Other tags, when no other app wants them. -->
             <intent-filter>

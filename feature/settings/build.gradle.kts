@@ -1,3 +1,3 @@
 plugins { id("tagalong.feature") }
-android { namespace = "com.tagalong.feature.settings" }
+android { namespace = "dev.xkaper.tagalong.feature.settings" }
 dependencies { implementation(project(":core:system")) }

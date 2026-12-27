@@ -1,5 +1,5 @@
 plugins { id("tagalong.feature") }
-android { namespace = "com.tagalong.feature.tools" }
+android { namespace = "dev.xkaper.tagalong.feature.tools" }
 dependencies {
     implementation(project(":core:system"))
     implementation(libs.androidx.core)

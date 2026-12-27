@@ -13,10 +13,10 @@ val signing = Properties().apply { rootProject.file("keystore.properties").takeI
 
 android {
     tagalongDefaults()
-    namespace = "com.tagalong.app"
+    namespace = "dev.xkaper.tagalong.app"
     defaultConfig {
         // Change this before the first release, together with RecordCodec.EXTERNAL_DOMAIN and the nfc path in the manifest.
-        applicationId = "com.example.tagalong"
+        applicationId = "dev.xkaper.tagalong"
         targetSdk = Sdk.TARGET
         versionCode = 1
         versionName = "1.0.0"

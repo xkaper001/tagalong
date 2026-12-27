@@ -37,7 +37,7 @@ You asked for the whole app in one go, with your testing at the end. So this pla
 | Decision | Now | Where |
 |---|---|---|
 | Name | Tagalong | `brand` in `core/designsystem`, `app_name` in `app` |
-| Application ID | `com.example.tagalong`. **Must change before release** | `app/build.gradle.kts`, together with `RecordCodec.EXTERNAL_DOMAIN` and the `nfc` path in the manifest |
+| Application ID | `dev.xkaper.tagalong`. **Must change before release** | `app/build.gradle.kts`, together with `RecordCodec.EXTERNAL_DOMAIN` and the `nfc` path in the manifest |
 | Language, price | English only, free | |
 | Flavors | `full` with Shizuku and root, `play` without | `app/build.gradle.kts` |
 | Wi-Fi and tag passwords in exports | Left out unless switched on | |

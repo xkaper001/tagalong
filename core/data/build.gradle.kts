@@ -2,7 +2,7 @@ plugins {
     id("tagalong.library")
     id("tagalong.hilt")
 }
-android { namespace = "com.tagalong.core.data" }
+android { namespace = "dev.xkaper.tagalong.core.data" }
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
     implementation(project(":core:ndef"))

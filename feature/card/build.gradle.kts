@@ -1,2 +1,2 @@
 plugins { id("tagalong.feature") }
-android { namespace = "com.tagalong.feature.card" }
+android { namespace = "dev.xkaper.tagalong.feature.card" }
