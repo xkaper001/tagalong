@@ -160,3 +160,34 @@ class AppFlowTest {
         rule.onNodeWithText("Done").assertDoesNotExist()
     }
 }
+
+/** The same app on a phone that has NFC. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [28, 36], qualifiers = "w390dp-h844dp-xhdpi")
+class NfcSwitchTest {
+    @get:Rule(order = 0) val hardware = object : org.junit.rules.ExternalResource() {
+        override fun before() {
+            val app = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
+            org.robolectric.Shadows.shadowOf(app.packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_NFC, true)
+        }
+    }
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+
+    companion object { @JvmStatic @BeforeClass fun keystore() = AppFlowTest.keystore() }
+
+    @Test fun `switching NFC with the app open shows at once and reading starts again`() {
+        rule.waitForIdle()
+        // The very adapter the app holds: the simulated phone hands out more than one.
+        val adapter = NfcController::class.java.getDeclaredField("adapter").apply { isAccessible = true }.get(rule.activity.nfc) as android.nfc.NfcAdapter
+        val shadow = org.robolectric.Shadows.shadowOf(adapter)
+        fun switch(on: Boolean) = rule.runOnUiThread {
+            shadow.setEnabled(on); if (!on) adapter.disableReaderMode(rule.activity)
+            rule.activity.sendBroadcast(android.content.Intent(android.nfc.NfcAdapter.ACTION_ADAPTER_STATE_CHANGED)); org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        }
+        fun button(shown: Boolean) = rule.waitUntil(10_000) { rule.onAllNodesWithText("Turn on NFC").fetchSemanticsNodes().isNotEmpty() == shown }
+        for (i in 1..2) {
+            switch(true); assertEquals(NfcStatus.On, rule.activity.nfc.status.value); button(false); assertTrue(shadow.isInReaderMode)
+            switch(false); assertEquals(NfcStatus.Off, rule.activity.nfc.status.value); button(true); assertFalse(shadow.isInReaderMode)
+        }
+    }
+}

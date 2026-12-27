@@ -1,9 +1,11 @@
 package dev.xkaper.tagalong.core.nfc
 
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.nfc.NfcAdapter
 import android.nfc.Tag
@@ -21,6 +23,11 @@ class NfcController(private val context: Context, private val workbench: TagWork
     val status: StateFlow<NfcStatus> = _status.asStateFlow()
     private var activity: Activity? = null
 
+    /** Quick settings can switch NFC while the app stays in front, and then nothing resumes. */
+    private val switched = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) { refresh(); apply() }
+    }
+
     /** Android cannot act as a tag while the app is reading, so sharing pauses the reader. */
     private val _sharing = MutableStateFlow(false)
     val sharing: StateFlow<Boolean> = _sharing.asStateFlow()
@@ -34,6 +41,11 @@ class NfcController(private val context: Context, private val workbench: TagWork
     fun refresh() { _status.value = currentStatus() }
 
     fun onResume(activity: Activity) {
+        if (this.activity == null) {
+            val filter = IntentFilter(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED)
+            // Android's NFC service is a system app with an ID of its own, so "not exported" would shut it out. Only the system may send this action.
+            if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(switched, filter, Context.RECEIVER_EXPORTED) else context.registerReceiver(switched, filter)
+        }
         this.activity = activity
         refresh()
         apply()
@@ -42,6 +54,7 @@ class NfcController(private val context: Context, private val workbench: TagWork
     fun onPause(activity: Activity) {
         adapter?.let { nfc -> runCatching { nfc.disableReaderMode(activity) } }
         if (canBeATag && adapter != null) runCatching { CardEmulation.getInstance(adapter).unsetPreferredService(activity) }
+        if (this.activity != null) context.unregisterReceiver(switched)
         this.activity = null
     }
 
