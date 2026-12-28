@@ -19,9 +19,9 @@ TagAlong cannot copy bank, transit or door cards. MIFARE Classic works only on s
 ## Install
 You need Android 8 or newer, and a phone with NFC.
 
-| | [GitHub Releases](https://github.com/xkaper001/tagalong/releases) | Google Play |
+| | [GitHub Releases](https://github.com/xkaper001/tagalong/releases) | [Google Play](https://play.google.com/store/apps/details?id=dev.xkaper.tagalong) |
 |---|---|---|
-| Status | Every version, new ones first as a pre-release | In testing, not public yet |
+| Status | Every version, new ones first as a pre-release | Finished versions, after testing |
 | Direct switches with Shizuku or root | Yes | No |
 | Updates | By hand, or with [Obtainium](https://github.com/ImranR98/Obtainium) or [Zapstore](https://zapstore.dev/apps/dev.xkaper.tagalong) | Automatic |
 
