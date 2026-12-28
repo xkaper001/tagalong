@@ -7,18 +7,15 @@ name: TagAlong
 summary: Read, write and copy NFC tags, and run tasks with a tap
 description: |
   Touch a tag and see what is on it. TagAlong reads NFC tags, writes them, copies them and keeps them in a library on your phone.
-
   ## Write it once, tap it forever
-  - **29 kinds of content**: links, Wi-Fi, contacts, places, events, files and more
+  - 29 kinds of content: links, Wi-Fi, contacts, places, events, files and more
   - See how many bytes you need and which tag fits
   - Every write is read back and checked
-
   ## One tap, many things
-  - **Build tasks**: quiet at night, music in the car, lights and alarms
+  - Build tasks: quiet at night, music in the car, lights and alarms
   - Add conditions, waits and repeats
   - Switch Wi-Fi, Bluetooth and hotspot directly with Shizuku or root. Without them, the system page opens for one tap
   - Tasks from someone else's tag always ask first and show their steps
-
   ## A full toolbox
   - Copy, compare, erase, and write many from a CSV file
   - See every byte, save and restore dumps
@@ -26,12 +23,8 @@ description: |
   - Set a password or lock a tag for good
   - Turn a tag into a QR code and back
   - Share your card by using the phone as a tag
-
   ## Privacy
-  No account and no ads. What is on your tags stays on your phone unless you send it, and passwords and keys are encrypted there.
-
-  The app sends usage analytics and crash reports to PostHog, without tag contents. The [privacy policy](https://tagalong.xkaper.dev/privacy) has the details.
-
+  No account and no ads. What is on your tags stays on your phone unless you send it, and passwords and keys are encrypted there. The app sends usage analytics and crash reports to PostHog, without tag contents. Details: https://tagalong.xkaper.dev/privacy
   ## Good to know
   - Your phone needs NFC
   - TagAlong cannot copy bank, transit or door cards. MIFARE Classic works only on some phones
