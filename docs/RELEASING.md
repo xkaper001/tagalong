@@ -25,7 +25,9 @@ To test the building and signing without releasing anything, start the Release w
 | Production | Everyone on Google Play, through Promote |
 | GitHub Releases | Everyone else |
 
-Obtainium reads GitHub Releases, so it offers a version once Promote has marked it as the latest. Nothing has to be sent to it. The pictures and texts for Zapstore are in `zapstore.yaml` and `fastlane/metadata/android/en-US`.
+Obtainium reads GitHub Releases, so it offers a version once Promote has marked it as the latest. Nothing has to be sent to it.
+
+[Zapstore](https://zapstore.dev/apps/dev.xkaper.tagalong) takes the same APK. Its pictures and texts are in `zapstore.yaml` and `fastlane/metadata/android/en-US`. To send a change by hand, run `zsp publish` in this folder, with the signer address in `SIGN_WITH`. The proof that the app is ours ends on 27 December 2028: run `zsp` with the GitHub key within 30 days before that.
 
 `.github/workflows/ci.yml` runs the tests and both release builds on every push to `main` and every pull request.
 

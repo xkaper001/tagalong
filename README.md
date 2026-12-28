@@ -23,7 +23,7 @@ You need Android 8 or newer, and a phone with NFC.
 |---|---|---|
 | Status | Every version, new ones first as a pre-release | In testing, not public yet |
 | Direct switches with Shizuku or root | Yes | No |
-| Updates | By hand, or with [Obtainium](https://github.com/ImranR98/Obtainium) | Automatic |
+| Updates | By hand, or with [Obtainium](https://github.com/ImranR98/Obtainium) or [Zapstore](https://zapstore.dev/apps/dev.xkaper.tagalong) | Automatic |
 
 **[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/xkaper001/tagalong)**: install Obtainium first, then open this link on your phone.
 
