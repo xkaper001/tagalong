@@ -98,7 +98,8 @@ footer a { display: inline-flex; align-items: center; min-height: 2.75rem; color
 .btn.quiet { background: var(--soft); color: var(--ink) }
 .btn.off { background: var(--soft); color: var(--ink); font-size: 1.0625rem; font-weight: 700; cursor: default; border-radius: 1.875rem }
 .status { display: flex; flex-wrap: wrap; gap: .375rem }
-.status li { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.5rem; padding: 0 .8rem 0 .6rem; border-radius: 1.25rem; background: var(--mint-soft); font-size: .875rem; font-weight: 550 }
+.status a { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.75rem; padding: 0 .9rem; color: inherit; text-decoration: none; border-radius: 1.25rem; background: var(--mint-soft); font-size: .875rem; font-weight: 550 }
+.status a:hover { text-decoration: underline }
 .status .i { width: 1.125rem; height: 1.125rem }
 
 /* Home */
