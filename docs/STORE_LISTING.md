@@ -1,6 +1,6 @@
 # Store listing (draft)
 
-**Name (30 at most):** TagAlong: NFC Reader & Writer
+**Name (30 at most):** TagAlong: NFC Toolkit
 
 **Short description (80 at most):** Read, write and copy NFC tags, and run tasks with a tap.
 
