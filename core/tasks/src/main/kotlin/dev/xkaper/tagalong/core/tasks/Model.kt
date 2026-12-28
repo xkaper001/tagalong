@@ -88,6 +88,11 @@ object TaskJson {
     }
 }
 
+/** How many steps a task has for its user: actions and waits, but not the conditions and loops around them. */
+fun List<Step>.shownCount(): Int = sumOf {
+    when (it) { is Step.Action, is Step.Wait -> 1; is Step.If -> it.then.shownCount() + it.otherwise.shownCount(); is Step.Repeat -> it.steps.shownCount() }
+}
+
 /** Every action in a task, however deep, in the order they appear. */
 fun List<Step>.allActions(): List<Step.Action> = flatMap {
     when (it) {

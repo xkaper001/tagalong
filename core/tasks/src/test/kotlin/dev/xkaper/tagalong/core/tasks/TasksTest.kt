@@ -105,4 +105,10 @@ class TasksTest {
         assertEquals(6L, steps.planned(Moment(0, 1))); assertEquals(4L, steps.planned(Moment(0, 2)))
         assertEquals(90L, steps.longestWait())
     }
+
+    @Test fun `waits count as steps, conditions and loops do not`() {
+        val light = Step.Action("torch")
+        assertEquals(2, listOf(Step.Wait(30), light).shownCount())
+        assertEquals(3, listOf(Step.Repeat(4, listOf(Step.Wait(1), light)), Step.If(Condition.Days(setOf(1)), listOf(light))).shownCount())
+    }
 }

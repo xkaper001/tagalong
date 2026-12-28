@@ -29,6 +29,15 @@ class TaskRuns @Inject constructor(executor: StepExecutor) {
     val current: StateFlow<LiveRun?> = _current.asStateFlow()
     private var job: Job? = null
     private var last = 0L
+    private var forApp: String? = null
+
+    /**
+     * A task from a tag that cannot run unseen, for the app to run on its screen. Kept here and not in the intent,
+     * so that no other app can start the user's tasks by opening ours.
+     */
+    fun leaveForApp(task: TaskDef) { forApp = TaskJson.encode(task) }
+    /** True once for a task that was left by [leaveForApp]. */
+    fun takeForApp(json: String): Boolean = (forApp == json).also { forApp = null }
 
     private fun now() = Calendar.getInstance().let { Moment(it.get(Calendar.HOUR_OF_DAY) * 60 + it.get(Calendar.MINUTE), (it.get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1) }
 

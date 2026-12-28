@@ -27,6 +27,7 @@ import dev.xkaper.tagalong.core.system.Launcher
 import dev.xkaper.tagalong.feature.scan.TagFeedback
 import dev.xkaper.tagalong.feature.tag.RecordOpener
 import dev.xkaper.tagalong.feature.tasks.TaskNotices
+import dev.xkaper.tagalong.feature.tasks.TaskRuns
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -57,9 +58,10 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var launcher: Launcher
     @Inject lateinit var opener: RecordOpener
     @Inject lateinit var analytics: Analytics
+    @Inject lateinit var runs: TaskRuns
 
     private val haptics by lazy { Haptics.of(this) }
-    /** A task whose notification was tapped. */
+    /** The task to open: one whose notification was tapped, or one that a tag left for the app to run. */
     private var asked by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,7 +88,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); setIntent(intent); open(intent) }
     private fun open(intent: Intent) {
         if (intent.action != TaskNotices.SHOW) nfc.onIntent(intent)
-        else if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) asked = intent.getStringExtra(TaskNotices.EXTRA_TASK)
+        else if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) asked = intent.getStringExtra(TaskNotices.EXTRA_TASK)?.let { (if (runs.takeForApp(it)) "tap:" else "live:") + it }
     }
     override fun onResume() { super.onResume(); nfc.onResume(this); launcher.foreground.value = true }
     override fun onPause() { launcher.foreground.value = false; nfc.onPause(this); super.onPause() }

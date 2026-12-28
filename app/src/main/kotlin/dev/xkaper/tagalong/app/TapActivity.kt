@@ -68,12 +68,16 @@ class TapActivity : ComponentActivity() {
         val notices = TaskNotices(this)
         // Once Android stops asking, this comes back at once.
         if (!notices.allowed && Build.VERSION.SDK_INT >= 33) { answer = CompletableDeferred(); ask.launch(Manifest.permission.POST_NOTIFICATIONS); answer?.await() }
-        if (!notices.allowed) return false
-
         val session = AndroidTagSession(tag)
         if (!bench.claim(session)) { session.close(); return true }
         (application as TagalongApp).background.launch { desk.noteTap(session) }
         analytics.tagJob(JobKind.Read.name, "done")
+        if (!notices.allowed) {
+            // The task is already read. The tag may have left while Android asked, so the app must not look for it again.
+            runs.leaveForApp(task)
+            startActivity(Intent(this, MainActivity::class.java).setAction(TaskNotices.SHOW).putExtra(TaskNotices.EXTRA_TASK, TaskJson.encode(task)).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return true
+        }
         val opens = task.steps.allActions().any { a -> ActionRegistry[a.action]?.let { s -> !s.isAutomatic(s.switch?.let { mapOf(it to control.routeFor(it)) }.orEmpty()) } == true }
         notices.makeRoom()
         val id = runs.start(task)

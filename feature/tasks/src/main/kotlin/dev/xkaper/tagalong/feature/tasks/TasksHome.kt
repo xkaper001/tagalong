@@ -124,7 +124,7 @@ fun TasksScreen(ui: TasksUi, onOpen: (Route) -> Unit = {}, onLive: () -> Unit = 
     }
 }
 
-@Composable fun steps(t: TaskDef): String = t.steps.allActions().size.let { pluralStringResource(R.plurals.steps, it, it) }
+@Composable fun steps(t: TaskDef): String = t.steps.shownCount().let { pluralStringResource(R.plurals.steps, it, it) }
 
 /** Each action says before it is added whether this phone can do it alone. */
 @Composable

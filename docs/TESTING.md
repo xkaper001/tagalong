@@ -8,6 +8,8 @@ Use the `full` debug build. Have ready: two or three **spare** NTAG213, 215 or 2
 
 OnePlus CPH2767, Android 17, `full` **release** build, 5 tags. All 5 have the NTAG213 memory layout but come from another maker (version answer `00 53 04 02 01 00 0F 03`). One crash, B9.
 
+Third round, 27 and 28 December, on the published 1.0.3: copying, comparing, CSV and tasks. It found B10 and B11.
+
 First round on `d23b92b`, second round on `923ea95` plus the fixes for B8 and B9. The second round retested B1 to B8 on the phone, and all of them are fixed.
 
 | Bug | What happens | Now |
@@ -21,6 +23,8 @@ First round on `d23b92b`, second round on `923ea95` plus the fixes for B8 and B9
 | B7 | Raw commands: new answers land off screen | Fixed, retested on tag 3 |
 | B8 | After a wrong password, the corrected one is never used, so removing a password keeps failing until you start over | Found in the second round. Fixed, retested on tag 5 |
 | B9 | Crash on opening: the app is opened by a tag that has already left, for example after choosing it from the list of apps | Found in the second round, by its crash report. Fixed in code. A quick brush now says "It slipped away", but the exact crash was not recreated |
+| B10 | With notifications off, the first touch of a task tag asks to allow them. After "Don't allow" the app says "It slipped away" and the task does not run | Found in the third round, in 1.0.3. Fixed, retested on tag 1 with the tag gone for 10 seconds. Released in 1.0.4 |
+| B11 | The task list leaves waits out when it counts the steps | Found in the third round, in 1.0.3. Fixed, retested. Released in 1.0.4 |
 
 The app ID changed between the rounds, to `dev.xkaper.tagalong`. Android sees a new app, so remove the old one: with both installed, touching a tag can bring up a list of apps. Task tags written with the old app show up as unknown records. Backups from it should still restore; a test covers the old format, but no old file was restored on the phone.
 
@@ -40,8 +44,8 @@ After "Force stop" in Android settings, a task tag does not open the app until y
 - [~] Make a backup with a password, delete a tag, restore. *Restored after a reinstall. A wrong password is refused. History is not in a backup, by design.*
 
 ## Tools
-- [ ] Copy one tag to another. Compare the two. *Failed in the first round because of B3. Not repeated.*
-- [ ] Write many from a CSV file. Close the app halfway and go on. *Failed in the first round because of B3. Not repeated. The batch does survive a restart.*
+- [x] Copy one tag to another. Compare the two. *Third round, on the published 1.0.3. Both kinds of copy work, a used tag is refused, and Compare says "They match".*
+- [x] Write many from a CSV file. Close the app halfway and go on. *Third round, on 1.0.3. Three rows, with a comma and quotes in the text. The app was force stopped after the first row and went on with the second. Tag 3 was read back and is right.*
 - [~] Real chip check on a genuine NXP tag. On a cheap clone it may say it does not match. *No genuine NXP tag at hand. The signature these tags return is all zeros. The check itself was not repeated.*
 - [x] Switch the tap counter on, touch a few times, read it.
 - [x] Save a dump, erase the tag, restore the dump. *With the copy that erasing keeps.*
@@ -58,14 +62,15 @@ After "Force stop" in Android settings, a task tag does not open the app until y
 - [~] Raw command `60`, byte editing, serial and counter in a link. *Raw commands work. Byte editing and links are not tested.*
 
 ## Tasks
-- [ ] With another app open, touch your own task tag. That app stays on screen. Android 16 and newer show a chip in the status bar, older phones drop a notification down. The first time, Android asks to allow notifications.
-- [ ] Do the same with a task that waits 30 seconds. The chip counts down, Stop ends it, and touching the notification opens the task without starting it again.
-- [ ] Do the same with a task that opens an app. The app opens right away. After a wait it says "Tap to go on" instead.
-- [ ] Do the same with Live Updates or all notifications switched off for TagAlong. The first gives a normal notification, the second opens the app as before.
+- [x] With another app open, touch your own task tag. That app stays on screen. Android 16 and newer show a chip in the status bar, older phones drop a notification down. The first time, Android asks to allow notifications. *Third round. Settings stayed on screen and the Live Alert showed. The question about notifications comes the first time. Older Android versions are not tested.*
+- [x] Do the same with a task that waits 30 seconds. The chip counts down, Stop ends it, and touching the notification opens the task without starting it again. *Third round. Finished after 30.0 seconds, and Stop works.*
+- [x] Do the same with a task that opens an app. The app opens right away. After a wait it says "Tap to go on" instead. *Third round, with the calculator and the alarms.*
+- [x] Do the same with Live Updates or all notifications switched off for TagAlong. The first gives a normal notification, the second opens the app as before. *Third round. See B10.*
 - [~] Build a task, write it, touch it. Your own task runs; the same task from another phone's Tagalong asks first and shows its steps. *Your own task runs (torch). A task from another phone is not tested.*
-- [ ] Do Not Disturb, brightness and volume.
-- [ ] Wi-Fi, Bluetooth and hotspot **without** Shizuku: the panel opens.
+- [x] Do Not Disturb, brightness and volume. *Third round, started in the app. Checked against the system settings.*
+- [x] Wi-Fi, Bluetooth and hotspot **without** Shizuku: the panel opens. *Third round, started in the app.*
 - [ ] The same **with** Shizuku: Settings, Advanced control, test each switch. Note your phone model and Android version for any that fail.
+- [x] Switch the ringer, and Play or pause, each twice. *Ringer checked against the system settings. Play or pause works with Spotify. Apple Music ignores keys from other apps, so there the task says "Sent. This phone does not say if it worked."*
 - [ ] Airplane mode, mobile data, NFC and location.
 
 ## Be a tag

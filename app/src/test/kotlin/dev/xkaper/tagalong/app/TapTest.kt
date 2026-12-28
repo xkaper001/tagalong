@@ -119,6 +119,24 @@ class TapTest {
         assertEquals(listOf(MainActivity::class.java.name), opened().map { it.component?.className }); assertNull(a.runs.current.value)
     }
 
+    /** The tag has often left by the time the user has answered Android's question. */
+    @Test fun `without notifications the app runs the task without the tag, and only once`() {
+        shadowOf(app).denyPermissions(android.Manifest.permission.POST_NOTIFICATIONS); shadowOf(manager).setNotificationsEnabled(false)
+        runBlocking { Robolectric.buildActivity(TapActivity::class.java, Intent()).create().get().library.saveTask(quiet) }
+        ShadowLooper.idleMainLooper(); opened()
+        val tap = Robolectric.buildActivity(TapActivity::class.java, intent(quiet, uid = 3)).setup().get()
+        shadowOf(tap).lastRequestedPermission?.let { tap.onRequestPermissionsResult(it.requestCode, it.requestedPermissions, intArrayOf(android.content.pm.PackageManager.PERMISSION_DENIED)) }
+        until { tap.isFinishing }
+        val open = opened().single { it.component?.className == MainActivity::class.java.name }
+        assertNull("the app does not look for the tag", open.getParcelableExtra<Tag>(NfcAdapter.EXTRA_TAG))
+        assertNull(tap.runs.current.value)
+        val c = Robolectric.buildActivity(MainActivity::class.java, open).setup()
+        until { tap.runs.current.value?.finished == true }
+        assertEquals(NotificationManager.INTERRUPTION_FILTER_PRIORITY, manager.currentInterruptionFilter)
+        assertFalse("the same intent again only shows it", tap.runs.takeForApp(TaskJson.encode(quiet)))
+        c.pause().stop().destroy()
+    }
+
     @Test fun `what the notification says`() {
         val notices = TaskNotices(app)
         fun text(n: Notification) = n.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
