@@ -1,0 +1,15 @@
+# The listing on https://zapstore.dev. Texts not set here come from fastlane/metadata/android.
+repository: https://github.com/xkaper001/tagalong
+match: '^TagAlong-.*\.apk$'
+name: TagAlong
+summary: Read, write and copy NFC tags, and run tasks with a tap
+license: GPL-3.0
+website: https://tagalong.xkaper.dev
+tags: [nfc, tools, automation]
+icon: ./fastlane/metadata/android/en-US/images/icon.png
+images:
+  - ./fastlane/metadata/android/en-US/images/phoneScreenshots/1.png
+  - ./fastlane/metadata/android/en-US/images/phoneScreenshots/2.png
+  - ./fastlane/metadata/android/en-US/images/phoneScreenshots/3.png
+  - ./fastlane/metadata/android/en-US/images/phoneScreenshots/4.png
+metadata_sources: [fastlane]

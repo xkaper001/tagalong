@@ -23,7 +23,9 @@ You need Android 8 or newer, and a phone with NFC.
 |---|---|---|
 | Status | Every version, new ones first as a pre-release | In testing, not public yet |
 | Direct switches with Shizuku or root | Yes | No |
-| Updates | By hand, or with an app such as [Obtainium](https://github.com/ImranR98/Obtainium) | Automatic |
+| Updates | By hand, or with [Obtainium](https://github.com/ImranR98/Obtainium) | Automatic |
+
+**[Add to Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://add/https://github.com/xkaper001/tagalong)**: install Obtainium first, then open this link on your phone.
 
 **The two cannot update each other**, because they are signed with different keys. To switch, make a backup in the app under Settings, uninstall, install the other one and restore the backup.
 

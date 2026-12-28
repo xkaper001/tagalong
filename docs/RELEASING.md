@@ -25,6 +25,8 @@ To test the building and signing without releasing anything, start the Release w
 | Production | Everyone on Google Play, through Promote |
 | GitHub Releases | Everyone else |
 
+Obtainium reads GitHub Releases, so it offers a version once Promote has marked it as the latest. Nothing has to be sent to it. The pictures and texts for Zapstore are in `zapstore.yaml` and `fastlane/metadata/android/en-US`.
+
 `.github/workflows/ci.yml` runs the tests and both release builds on every push to `main` and every pull request.
 
 ## Drafts
