@@ -22,7 +22,7 @@ val ActionCategory.icon: Int get() = when (this) {
 class ActionLook(val title: Int, val icon: Int)
 
 private val looks = mapOf(
-    "dnd" to ActionLook(R.string.a_dnd, D.drawable.ic_do_not_disturb_on), "ringer" to ActionLook(R.string.a_ringer, D.drawable.ic_vibration),
+    "dnd" to ActionLook(R.string.a_dnd, D.drawable.ic_do_not_disturb_on), "ringer" to ActionLook(R.string.a_ringer, D.drawable.ic_vibration), "ringer_switch" to ActionLook(R.string.a_ringer_switch, D.drawable.ic_vibration),
     "volume_media" to ActionLook(R.string.a_volume_media, D.drawable.ic_volume_up), "volume_ring" to ActionLook(R.string.a_volume_ring, D.drawable.ic_notifications), "volume_alarm" to ActionLook(R.string.a_volume_alarm, D.drawable.ic_alarm),
     "brightness" to ActionLook(R.string.a_brightness, D.drawable.ic_light_mode), "auto_brightness" to ActionLook(R.string.a_auto_brightness, D.drawable.ic_light_mode), "auto_rotate" to ActionLook(R.string.a_auto_rotate, D.drawable.ic_screen_rotation),
     "screen_timeout" to ActionLook(R.string.a_screen_timeout, D.drawable.ic_hourglass_empty), "flashlight" to ActionLook(R.string.a_flashlight, D.drawable.ic_flashlight_on),
@@ -33,6 +33,7 @@ private val looks = mapOf(
     "share_text" to ActionLook(R.string.a_share_text, D.drawable.ic_share), "navigate" to ActionLook(R.string.a_navigate, D.drawable.ic_map),
     "dial" to ActionLook(R.string.a_dial, D.drawable.ic_call), "message" to ActionLook(R.string.a_message, D.drawable.ic_sms), "email" to ActionLook(R.string.a_email, D.drawable.ic_mail),
     "alarm" to ActionLook(R.string.a_alarm, D.drawable.ic_alarm), "timer" to ActionLook(R.string.a_timer, D.drawable.ic_timer), "show_alarms" to ActionLook(R.string.a_show_alarms, D.drawable.ic_schedule),
+    "media_play_pause" to ActionLook(R.string.a_media_play_pause, D.drawable.ic_play_arrow),
     "media_play" to ActionLook(R.string.a_media_play, D.drawable.ic_play_arrow), "media_pause" to ActionLook(R.string.a_media_pause, D.drawable.ic_pause), "media_next" to ActionLook(R.string.a_media_next, D.drawable.ic_skip_next),
     "media_previous" to ActionLook(R.string.a_media_previous, D.drawable.ic_skip_previous), "camera" to ActionLook(R.string.a_camera, D.drawable.ic_photo_camera), "video" to ActionLook(R.string.a_video, D.drawable.ic_videocam),
     "webhook" to ActionLook(R.string.a_webhook, D.drawable.ic_web), "web_search" to ActionLook(R.string.a_web_search, D.drawable.ic_search),
@@ -69,7 +70,7 @@ fun daysText(c: Context, days: Collection<Int>): String {
     }
 }
 
-fun choiceName(c: Context, value: String): String = when (value) { "sound" -> c.getString(R.string.c_sound); "vibrate" -> c.getString(R.string.c_vibrate); "silent" -> c.getString(R.string.c_silent); else -> value }
+fun choiceName(c: Context, value: String): String = when (value) { "sound" -> c.getString(R.string.c_sound); "vibrate" -> c.getString(R.string.c_vibrate); "silent" -> c.getString(R.string.c_silent); "ring_vibrate" -> c.getString(R.string.c_ring_vibrate); "ring_silent" -> c.getString(R.string.c_ring_silent); else -> value }
 
 fun onOffName(c: Context, value: String): String = c.getString(when (value) { ActionRegistry.ON -> R.string.on; ActionRegistry.TOGGLE -> R.string.toggle; else -> R.string.off })
 

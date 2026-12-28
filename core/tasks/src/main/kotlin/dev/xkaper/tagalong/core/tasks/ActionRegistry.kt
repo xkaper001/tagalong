@@ -35,6 +35,8 @@ object ActionRegistry {
     val all: List<ActionSpec> = listOf(
         ActionSpec("dnd", ActionCategory.Sound, listOf(onOff), need = Need.DoNotDisturbAccess),
         ActionSpec("ringer", ActionCategory.Sound, listOf(ParamSpec("mode", ParamKind.Choice, "vibrate", choices = listOf("sound", "vibrate", "silent"))), need = Need.DoNotDisturbAccess),
+        // From ring to this and back.
+        ActionSpec("ringer_switch", ActionCategory.Sound, listOf(ParamSpec("mode", ParamKind.Choice, "ring_vibrate", choices = listOf("ring_vibrate", "ring_silent"))), need = Need.DoNotDisturbAccess),
         ActionSpec("volume_media", ActionCategory.Sound, listOf(percent(50))),
         ActionSpec("volume_ring", ActionCategory.Sound, listOf(percent(50)), need = Need.DoNotDisturbAccess),
         ActionSpec("volume_alarm", ActionCategory.Sound, listOf(percent(70))),
@@ -68,6 +70,7 @@ object ActionRegistry {
         ActionSpec("timer", ActionCategory.Alarms, listOf(ParamSpec("minutes", ParamKind.Minutes, "20"), ParamSpec("label", ParamKind.Text, required = false))),
         ActionSpec("show_alarms", ActionCategory.Alarms, opensSomething = true),
 
+        ActionSpec("media_play_pause", ActionCategory.Media),
         ActionSpec("media_play", ActionCategory.Media),
         ActionSpec("media_pause", ActionCategory.Media),
         ActionSpec("media_next", ActionCategory.Media),

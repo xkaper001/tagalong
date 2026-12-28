@@ -65,11 +65,8 @@ class AndroidStepExecutor(
         return try {
             when (action.action) {
                 "dnd" -> doNotDisturb(wanted(::isQuiet))
-                "ringer" -> {
-                    val mode = when (p["mode"]) { "sound" -> AudioManager.RINGER_MODE_NORMAL; "silent" -> AudioManager.RINGER_MODE_SILENT; else -> AudioManager.RINGER_MODE_VIBRATE }
-                    audio.ringerMode = mode
-                    checked { audio.ringerMode == mode }
-                }
+                "ringer" -> ringer(when (p["mode"]) { "sound" -> AudioManager.RINGER_MODE_NORMAL; "silent" -> AudioManager.RINGER_MODE_SILENT; else -> AudioManager.RINGER_MODE_VIBRATE })
+                "ringer_switch" -> ringer(when { audio.ringerMode != AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_NORMAL; p["mode"] == "ring_silent" -> AudioManager.RINGER_MODE_SILENT; else -> AudioManager.RINGER_MODE_VIBRATE })
                 "volume_media" -> volume(AudioManager.STREAM_MUSIC, level())
                 "volume_ring" -> volume(AudioManager.STREAM_RING, level())
                 "volume_alarm" -> volume(AudioManager.STREAM_ALARM, level())
@@ -100,6 +97,7 @@ class AndroidStepExecutor(
                         .putExtra(AlarmClock.EXTRA_MESSAGE, text("label")).putExtra(AlarmClock.EXTRA_SKIP_UI, true),
                 )
                 "show_alarms" -> open(Intent(AlarmClock.ACTION_SHOW_ALARMS))
+                "media_play_pause" -> audio.isMusicActive.let { was -> media(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) { audio.isMusicActive != was } }
                 "media_play" -> media(KeyEvent.KEYCODE_MEDIA_PLAY) { audio.isMusicActive }
                 "media_pause" -> media(KeyEvent.KEYCODE_MEDIA_PAUSE) { !audio.isMusicActive }
                 "media_next" -> media(KeyEvent.KEYCODE_MEDIA_NEXT, null)
@@ -132,6 +130,11 @@ class AndroidStepExecutor(
         // From Android 15 an app can only end its own Do Not Disturb, not one the user started.
         val result = checked { isQuiet() == on }
         return if (result == StepOutcome.Done) result else open(Intent("android.settings.ZEN_MODE_SETTINGS"))
+    }
+
+    private suspend fun ringer(mode: Int): StepOutcome {
+        audio.ringerMode = mode
+        return checked { audio.ringerMode == mode }
     }
 
     private suspend fun volume(stream: Int, percent: Int): StepOutcome {

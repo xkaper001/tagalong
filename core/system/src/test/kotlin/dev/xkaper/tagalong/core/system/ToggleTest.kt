@@ -4,7 +4,9 @@ import android.app.Application
 import android.app.NotificationManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
+import android.media.AudioManager
 import android.os.Handler
+import android.view.KeyEvent
 import dev.xkaper.tagalong.core.tasks.ActionRegistry
 import dev.xkaper.tagalong.core.tasks.Step
 import dev.xkaper.tagalong.core.tasks.StepOutcome
@@ -52,5 +54,24 @@ class ToggleTest {
         val n = app.getSystemService(NotificationManager::class.java); shadowOf(n).setNotificationPolicyAccessGranted(true); n.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
         run("dnd", ActionRegistry.TOGGLE); assertEquals(NotificationManager.INTERRUPTION_FILTER_PRIORITY, n.currentInterruptionFilter)
         run("dnd", ActionRegistry.TOGGLE); assertEquals(NotificationManager.INTERRUPTION_FILTER_ALL, n.currentInterruptionFilter)
+    }
+
+    @Test fun `the ringer goes to the chosen quiet mode and back to ring`() = runTest {
+        shadowOf(app.getSystemService(NotificationManager::class.java)).setNotificationPolicyAccessGranted(true)
+        val audio = app.getSystemService(AudioManager::class.java)
+        suspend fun switch(mode: String) = assertEquals(StepOutcome.Done, executor.run(Step.Action("ringer_switch", mapOf("mode" to mode))))
+        for ((mode, quiet) in listOf("ring_vibrate" to AudioManager.RINGER_MODE_VIBRATE, "ring_silent" to AudioManager.RINGER_MODE_SILENT)) {
+            audio.ringerMode = AudioManager.RINGER_MODE_NORMAL
+            switch(mode); assertEquals(quiet, audio.ringerMode)
+            switch(mode); assertEquals(AudioManager.RINGER_MODE_NORMAL, audio.ringerMode)
+        }
+        // Any quiet mode goes back to ring, also the one that was not chosen.
+        audio.ringerMode = AudioManager.RINGER_MODE_SILENT; switch("ring_vibrate"); assertEquals(AudioManager.RINGER_MODE_NORMAL, audio.ringerMode)
+    }
+
+    @Test fun `play or pause sends the one key for both`() = runTest {
+        // Nothing plays here, so nothing can confirm it.
+        assertEquals(StepOutcome.Unconfirmed, executor.run(Step.Action("media_play_pause")))
+        assertEquals(listOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE), shadowOf(app.getSystemService(AudioManager::class.java)).dispatchedMediaKeyEvents.map { it.keyCode })
     }
 }
