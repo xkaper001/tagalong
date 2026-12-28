@@ -10,3 +10,4 @@ captures/
 screenshots/
 *.DS_Store
 __pycache__/
+.env
